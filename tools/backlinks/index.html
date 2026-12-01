@@ -115,6 +115,32 @@
   table.lk td .sub{display:block;color:var(--muted);font-size:10.5px;word-break:break-word}
   .tag{display:inline-block;font-size:10px;border:1px solid var(--line);border-radius:12px;padding:1px 7px;white-space:nowrap}
   .tag.do{color:var(--ok);border-color:var(--ok)}.tag.no{color:var(--warn);border-color:var(--warn)}
+
+  /* analyse mode */
+  .modes{display:none;gap:8px;margin-bottom:18px}
+  .modebtn{flex:1;font-family:'Archivo',sans-serif;font-size:13.5px;font-weight:700;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:11px;cursor:pointer}
+  .modebtn.on{background:var(--ink);color:#fff}
+  #anBox{display:none}
+  #anBox select,#anBox input[type=file]{width:100%;font-family:'IBM Plex Mono',monospace;font-size:13px;padding:10px 11px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink)}
+  .hint{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+  .tile{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--card)}
+  .tile b{display:block;font-family:'Archivo',sans-serif;font-size:24px;line-height:1.1}
+  .tile span{font-size:10.5px;color:var(--muted)}
+  .vbar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:6px 0 4px;background:var(--paper)}
+  .vbar span{height:100%}
+  .v-spam{background:#d40000}.v-suspicious{background:#e8870a}.v-review{background:#d4b200}.v-ok{background:#00844a}
+  .vtag{display:inline-block;font-size:10px;border-radius:12px;padding:1px 8px;color:#fff;white-space:nowrap}
+  .note{border-left:3px solid var(--warn);background:var(--paper);padding:9px 12px;font-size:12px;line-height:1.55;margin:8px 0;border-radius:0 7px 7px 0}
+  .anrow{display:flex;align-items:center;gap:8px;font-size:11.5px;margin:5px 0}
+  .anrow .nm{flex:0 0 150px;color:var(--muted)}
+  .anrow .bar{flex:1;height:8px;background:var(--paper);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+  .anrow .bar i{display:block;height:100%;background:var(--ink)}
+  .anrow .pc{flex:0 0 38px;text-align:right}
+  h3.sec{font-family:'Archivo',sans-serif;font-size:15px;margin:22px 0 6px}
+  .clrow{font-size:11.5px;border-bottom:1px solid var(--line);padding:7px 0}
+  .clrow .sub{display:block;color:var(--muted);font-size:10.5px;word-break:break-word}
+  @media(max-width:560px){.tiles{grid-template-columns:repeat(2,1fr)}.anrow .nm{flex-basis:110px}}
 </style>
 <link rel="stylesheet" href="/assets/theme.css">
 </head>
@@ -126,7 +152,18 @@
     <h1>Backlink profile check</h1>
     <p class="lede">Real backlink data, not a guess: how many domains actually link to a site, how many total backlinks, the dofollow/nofollow split, and DataForSEO's own domain rank score — free, no code needed. An access code unlocks the top-20 referring-domains list and competitor comparison.</p>
 
+    <div class="modes" id="modes"><button type="button" class="modebtn on" data-mode="profile">Profile check</button><button type="button" class="modebtn" data-mode="analyse">Analyse links</button></div>
     <div class="field"><label for="website">Website</label><input id="website" type="text" placeholder="yoursite.com"></div>
+
+    <div id="anBox">
+      <div class="field"><label for="anKw">What the business does and where (comma separated)</label><input id="anKw" type="text" placeholder="dentist, dental implants, St. George">
+        <p class="hint">Used to spot links from pages that have nothing to do with the business, and to list anchor wording you do not have yet.</p></div>
+      <div class="field"><label for="anComp">A competitor to learn anchors from (optional)</label><input id="anComp" type="text" placeholder="competitor.com"></div>
+      <div class="field"><label for="anSrc">Where the links come from</label>
+        <select id="anSrc"><option value="1000">Load from Brand Checker: first 1,000 links</option><option value="5000">Load from Brand Checker: first 5,000 links</option><option value="10000">Load from Brand Checker: first 10,000 links</option><option value="csv">Upload a CSV (free)</option></select></div>
+      <div class="field" id="anFileBox" style="display:none"><input id="anFile" type="file" accept=".csv,text/csv">
+        <p class="hint">Any export with columns for the linking page, anchor text and the page it links to. Brand Checker's own download works as is.</p></div>
+    </div>
 
     <div id="compUnlocked" style="display:none">
       <label class="toggle"><input type="checkbox" id="compToggle"> Compare against up to 3 competitors</label>
@@ -183,6 +220,7 @@ function fmtNum(n){
 // one, a single domain still gets a real, free summary check.
 if (CODE) {
   $('compUnlocked').style.display = 'block';
+  $('modes').style.display = 'flex';
 } else {
   $('eyebrow').textContent = 'Free tool · no access code needed';
   $('compLocked').style.display = 'block';
@@ -200,7 +238,18 @@ $('out').addEventListener('click', e => {
     btn.textContent = show ? 'Hide referring domains' : 'Show top referring domains';
   }
 });
-$('go').onclick = run;
+let MODE = 'profile';
+document.querySelectorAll('.modebtn').forEach(b => b.onclick = () => {
+  MODE = b.dataset.mode;
+  document.querySelectorAll('.modebtn').forEach(x => x.classList.toggle('on', x === b));
+  const an = MODE === 'analyse';
+  $('anBox').style.display = an ? 'block' : 'none';
+  $('compUnlocked').style.display = an ? 'none' : 'block';
+  $('go').textContent = an ? 'Analyse links' : 'Check backlinks';
+  $('costNote').textContent = an ? 'Loading links costs a few cents per 1,000 (saved for a week, so repeats are free). Uploading a CSV costs nothing.' : 'Real cost per domain, cached 7 days — backlink profiles don\'t shift day to day.';
+});
+$('anSrc').onchange = () => { $('anFileBox').style.display = $('anSrc').value === 'csv' ? 'block' : 'none'; };
+$('go').onclick = () => (MODE === 'analyse' ? runAnalyse() : run());
 $('back').onclick = () => { $('results').style.display = 'none'; $('form').style.display = 'block'; document.body.classList.remove('wide'); };
 
 async function run(){
@@ -409,11 +458,116 @@ $('out').addEventListener('input', e => {
   const again = $('lk' + m[1] + m[2]); if (again && m[1] === 'q'){ again.focus(); try { again.setSelectionRange(pos, pos); } catch (x) {} }
 });
 $('out').addEventListener('keydown', e => { if (e.key === 'Enter' && /^lkfind\d+$/.test(e.target.id || '')) lkFind(+e.target.id.replace('lkfind', '')); });
+
+/* ---- Analyse mode ---- */
+let AN = null;
+const VCOL = { spam: 'v-spam', suspicious: 'v-suspicious', review: 'v-review', ok: 'v-ok' };
+const VNAME = { spam: 'Spam', suspicious: 'Suspicious', review: 'Check relevance', ok: 'Looks fine' };
+async function runAnalyse(){
+  const website = $('website').value.trim(), src = $('anSrc').value;
+  const kws = $('anKw').value.split(',').map(x => x.trim()).filter(Boolean), comp = $('anComp').value.trim();
+  const fail = m => { $('go').textContent = m; setTimeout(() => $('go').textContent = 'Analyse links', 2200); };
+  if (src !== 'csv' && !website) return fail('Add a website first');
+  if (src === 'csv' && !$('anFile').files[0]) return fail('Choose a CSV first');
+  $('go').disabled = true; $('form').style.display = 'none'; $('results').style.display = 'block';
+  $('rTitle').textContent = website || 'Uploaded links'; window.scrollTo(0, 0);
+  const status = t => { $('out').innerHTML = '<p class="empty">' + esc(t) + '</p>'; };
+  let rows = [], cost = 0, err = '';
+  if (src === 'csv'){
+    status('Reading the file…');
+    rows = BLA.parseCsv(await $('anFile').files[0].text());
+    if (!rows.length) err = 'Could not find backlink columns in that file. It needs at least a linking page (or domain) column, plus anchor text and the page linked to.';
+  } else {
+    const max = parseInt(src, 10);
+    for (let offset = 0; offset < max; offset += STEP){
+      status('Loading ' + website + '\'s backlinks… ' + rows.length.toLocaleString() + ' so far · about $' + cost.toFixed(2));
+      let d; try { d = await lkCall(website, { offset, limit: Math.min(STEP, max - offset) }); } catch (e) { d = { error: 'could not reach the API' }; }
+      if (d.error){ err = d.error; break; }
+      cost += d.cost || 0; rows = rows.concat(d.links);
+      if (d.links.length < Math.min(STEP, max - offset) || rows.length >= d.total) break;
+    }
+    if (!rows.length && !err) err = 'No backlinks found for that site.';
+  }
+  let compRows = [];
+  if (!err && comp){
+    status('Loading ' + comp + '\'s anchors…');
+    try { const d = await lkCall(comp, { offset: 0, limit: STEP }); if (!d.error){ compRows = d.links; cost += d.cost || 0; } } catch (e) {}
+  }
+  $('go').disabled = false;
+  if (err){ $('out').innerHTML = '<p class="err">' + esc(err) + '</p>'; return; }
+  AN = BLA.analyse(rows, { site: website, keywords: kws, compLinks: compRows, compSite: comp });
+  AN.kwGiven = kws.length > 0; AN.cost = cost; AN.filter = 'flagged'; AN.shown = 200;
+  $('rTitle').textContent = AN.site || website || 'Uploaded links';
+  document.body.classList.add('wide');
+  $('out').innerHTML = renderAnalysis(AN);
+}
+function anTable(a){
+  const f = a.filter;
+  const rows = a.links.filter(r => f === 'all' || (f === 'flagged' ? r.verdict !== 'ok' : r.verdict === f)).sort((x, y) => y.score - x.score);
+  a._rows = rows;
+  const shown = rows.slice(0, a.shown);
+  return '<div class="lkwrap"><table class="lk"><tr><th>Verdict</th><th>Linking page</th><th>Anchor</th><th>Why</th><th>Follow</th></tr>' +
+    shown.map(r => '<tr><td><span class="vtag ' + VCOL[r.verdict] + '">' + VNAME[r.verdict] + '</span><span class="sub">score ' + r.score + '</span></td>' +
+      '<td>' + (lkLive(r.url_from) ? '<a href="' + esc(r.url_from) + '" target="_blank" rel="noopener noreferrer">' + esc(r.url_from) + '</a>' : esc(r.url_from)) + (r.title ? '<span class="sub">' + esc(r.title) + '</span>' : '') + '</td>' +
+      '<td>' + esc(r.anchor || '') + '</td><td>' + (r.reasons.length ? r.reasons.map(esc).join('<br>') : '<span class="sub">nothing unusual</span>') + '</td>' +
+      '<td><span class="tag ' + (r.dofollow ? 'do' : 'no') + '">' + (r.dofollow ? 'dofollow' : 'nofollow') + '</span></td></tr>').join('') + '</table></div>' +
+    '<p class="lknote">' + rows.length.toLocaleString() + ' link' + (rows.length === 1 ? '' : 's') + ' in this view' + (shown.length < rows.length ? ' · showing the first ' + shown.length : '') + '</p>' +
+    (shown.length < rows.length ? '<div class="lkbar"><button class="lkbtn alt" type="button" data-anmore="1">Show more</button></div>' : '');
+}
+function renderAnalysis(a){
+  const s = a.summary, tot = s.links || 1, pc = n => (n / tot * 100).toFixed(1);
+  const names = { brand: 'Brand name', url: 'Web address', generic: '"Click here", "website"…', keyword: 'Your keywords', other: 'Other wording', empty: 'No anchor text' };
+  const h = [];
+  h.push('<div class="tiles"><div class="tile"><b>' + s.links.toLocaleString() + '</b><span>links from ' + s.domains.toLocaleString() + ' domains</span></div>' +
+    '<div class="tile"><b style="color:var(--bad)">' + (s.spam + s.suspicious).toLocaleString() + '</b><span>spam or suspicious (' + s.spamShare + '%)</span></div>' +
+    '<div class="tile"><b style="color:var(--ok)">' + s.clean.toLocaleString() + '</b><span>not flagged as spam · ' + s.cleanDomains + ' domains</span></div>' +
+    '<div class="tile"><b>' + s.newLinks.toLocaleString() + '</b><span>new · ' + s.lostLinks + ' lost</span></div></div>');
+  h.push('<div class="vbar">' + ['spam', 'suspicious', 'review', 'ok'].map(v => '<span class="' + VCOL[v] + '" style="width:' + pc(s[v]) + '%"></span>').join('') + '</div>' +
+    '<div class="distlegend">' + ['spam', 'suspicious', 'review', 'ok'].map(v => '<span><span class="dot ' + VCOL[v] + '"></span>' + VNAME[v] + ': ' + s[v] + '</span>').join('') + '</div>');
+  a.notes.forEach(n => h.push('<p class="note">' + esc(n) + '</p>'));
+
+  h.push('<h3 class="sec">Missed anchor opportunities</h3>');
+  if (a.anchors.hasComp){
+    h.push(a.anchors.missed.length
+      ? '<p class="lknote">Wording that links to the competitor but never to you, most widespread first. Use these as ideas for natural, descriptive anchors; do not repeat them mechanically.</p><table class="lk"><tr><th>Anchor</th><th>Competitor domains using it</th></tr>' + a.anchors.missed.map(m => '<tr><td>' + esc(m.anchor) + '</td><td>' + m.domains + '</td></tr>').join('') + '</table>'
+      : '<p class="lknote">No competitor anchor stood out that you lack.</p>');
+  }
+  if (a.anchors.wanted.length) h.push('<p class="lknote">No clean link uses these phrases: <b>' + a.anchors.wanted.map(w => esc(w.phrase)).join(', ') + '</b>.</p>');
+  if (!a.anchors.hasComp && !a.anchors.wanted.length) h.push('<p class="lknote">' + (a.kwGiven ? 'Every phrase you listed appears in at least one clean anchor. Add a competitor to see wording they earn that you do not.' : 'Add your keywords and a competitor to see which anchor wording you are missing.') + '</p>');
+  h.push('<h3 class="sec">How the clean links describe you</h3>' + Object.keys(names).map(k => '<div class="anrow"><span class="nm">' + names[k] + '</span><span class="bar"><i style="width:' + a.anchors.pct[k] + '%"></i></span><span class="pc">' + a.anchors.pct[k] + '%</span></div>').join(''));
+
+  h.push('<h3 class="sec">Where the clean links land</h3><table class="lk"><tr><th>Page</th><th>Links</th></tr>' + a.landing.slice(0, 8).map(l => '<tr><td>' + esc(l.path) + '</td><td>' + l.links + '</td></tr>').join('') + '</table>');
+
+  if (a.clusters.length){
+    h.push('<h3 class="sec">Repeated patterns (the footprint of one campaign or network)</h3>' + a.clusters.slice(0, 8).map(c =>
+      '<div class="clrow"><b>' + c.domains + ' domains</b> · ' + esc(c.kind) + ': ' + esc(String(c.label).slice(0, 110)) + '<span class="sub">e.g. ' + c.sample.map(esc).join(', ') + '</span></div>').join(''));
+  }
+
+  h.push('<h3 class="sec">The links</h3><div class="lkbar"><select id="anFilter"><option value="flagged">Flagged only</option><option value="spam">Spam</option><option value="suspicious">Suspicious</option><option value="review">Check relevance</option><option value="ok">Looks fine</option><option value="all">All links</option></select>' +
+    '<button class="lkbtn" type="button" data-andl="csv">Download with verdicts (CSV)</button><button class="lkbtn alt" type="button" data-andl="disavow">Suggested disavow file</button></div><div id="anTable">' + anTable(a) + '</div>');
+  h.push('<p class="foot">Verdicts are signals, not proof. The checks look for repeated titles, anchors and URL patterns across unrelated domains, link-seller and PBN wording, auto-generated pages, off-topic gambling or pharma pages, and pages that never mention the business. Google mostly ignores links like these; only disavow if you have a manual action or the volume keeps growing. ' + (a.cost ? 'Cost of this run: about $' + a.cost.toFixed(2) + '.' : 'No cost for this run.') + '</p>');
+  return h.join('');
+}
+function anDownload(name, text, type){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+$('out').addEventListener('click', e => {
+  const t = e.target.closest('[data-andl],[data-anmore]'); if (!t || !AN) return;
+  if (t.dataset.anmore){ AN.shown += 200; $('anTable').innerHTML = anTable(AN); return; }
+  const site = (AN.site || 'links').replace(/[^a-z0-9.-]/gi, ''), day = new Date().toISOString().slice(0, 10);
+  if (t.dataset.andl === 'disavow') return anDownload('disavow-' + site + '-' + day + '.txt', BLA.disavow(AN, AN.site), 'text/plain;charset=utf-8');
+  const head = ['Linking page', 'Linking domain', 'Page title', 'Links to', 'Anchor text', 'Dofollow', 'Domain rank', 'First seen', 'Last seen', 'Verdict', 'Score', 'Why'];
+  const lines = [head.map(csvCell).join(',')].concat(AN.links.slice().sort((x, y) => y.score - x.score).map(r => [r.url_from, r.domain_from, r.title, r.url_to, r.anchor, r.dofollow ? 'yes' : 'no', r.domain_rank, r.first_seen, r.last_seen, VNAME[r.verdict], r.score, r.reasons.join('; ')].map(csvCell).join(',')));
+  anDownload('backlink-analysis-' + site + '-' + day + '.csv', '﻿' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+});
+$('out').addEventListener('change', e => { if (e.target.id === 'anFilter' && AN){ AN.filter = e.target.value; AN.shown = 200; $('anTable').innerHTML = anTable(AN); } });
 // Inside the Local Search platform: fill in the selected project's website.
 if (window.bcProject) bcProject.on(function (p) {
   if (p.website) $('website').value = p.website.replace(/^https?:\/\//i, '').replace(/\/$/, '');
 });
 </script>
+<script src="/assets/backlink-analyse.js"></script>
 <script src="/assets/presets.js"></script>
 </body>
 </html>
