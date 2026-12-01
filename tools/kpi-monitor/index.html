@@ -240,7 +240,7 @@ function kpiCard(k) {
 function renderBoard({ board, kpis }) {
   $('board').innerHTML = `<div id="comm"></div>${summaryHtml(kpis)}
     ${kpis.length ? `<div class="kpis">${kpis.map(kpiCard).join('')}</div>` : '<div class="empty" style="margin:14px 0">No KPIs yet. Add the first one below.</div>'}
-    <div><button class="btn" id="addbtn">+ Add a KPI</button></div><div id="addform"></div>
+    <div class="acts" style="margin-top:0"><button class="btn" id="addbtn">+ Add a KPI</button><a class="btn ghost" href="report/?id=${encodeURIComponent(board.id)}&k=${encodeURIComponent(CODE)}">Monthly report</a></div><div id="addform"></div>
     <h2>Screaming Frog crawls</h2>
     <div class="panel"><p class="hint" style="margin:0 0 10px">In Screaming Frog choose <b>Reports → Crawl Overview</b> (or <b>Reports → Issues → Issues Overview</b>) and export it as CSV. Upload one after each crawl: every upload is a data point, so errors, missing titles and the like get a trend, a target and alerts like any other KPI.</p>
       <div class="grid3"><div class="field"><label>CSV file</label><input type="file" id="sff" accept=".csv,text/csv,.txt"></div>

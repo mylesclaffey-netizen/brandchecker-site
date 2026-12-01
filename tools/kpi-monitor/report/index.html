@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monthly report | Brand Checker</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%236e7bff'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#fff;--card:#fff;--ink:#0a0a0a;--muted:#3d3d3d;--line:#0a0a0a;--soft:#e6e6e6;--you:#ff3d00;--ok:#00844a;--warn:#b45f00;--bad:#d40000;--c1:#2f6fed;--c2:#ff3d00}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);font-family:'IBM Plex Mono',monospace;line-height:1.5;padding:22px 16px 70px}
+  .wrap{max-width:1040px;margin:0 auto}
+  .eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  h1{font-family:'Archivo',sans-serif;font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.12;margin:8px 0}
+  h2{font-family:'Archivo',sans-serif;font-size:20px;font-weight:700;margin:34px 0 4px}
+  h3{font-family:'Archivo',sans-serif;font-size:15px;font-weight:700;margin:20px 0 6px}
+  .sub{font-size:12px;color:var(--muted)}
+  .hint{font-size:11px;color:var(--muted);margin-top:4px}
+  select,input{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:8px 10px}
+  .btn{font-family:'Archivo',sans-serif;font-size:13px;font-weight:700;background:var(--you);color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-block}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)} .btn.ghost:hover{background:#f3f3f3}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
+  .err{color:var(--bad);font-size:13px;padding:12px;border:1px solid var(--bad);border-radius:8px;margin:12px 0}
+  .note2{border:1px solid var(--line);border-left:6px solid var(--you);border-radius:8px;padding:12px 14px;margin:14px 0;font-size:13px;line-height:1.6}
+  .note2 b{font-family:'Archivo',sans-serif}
+  .note2 ul{margin:6px 0 0 18px} .note2 li{margin:3px 0}
+  li.good{color:var(--ok)} li.bad{color:var(--bad)} li.info{color:var(--ink)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0}
+  .tile{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--card)}
+  .tile .lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .tile .n{font-family:'Archivo',sans-serif;font-size:30px;font-weight:800;letter-spacing:-.02em;margin:2px 0}
+  .tile .n small{font-size:14px;color:var(--muted);font-weight:600;margin-left:2px}
+  .delta{font-size:12px} .delta.up{color:var(--ok)} .delta.down{color:var(--bad)} .delta.flat{color:var(--muted)}
+  .tile.search{border-top:5px solid var(--c1)} .tile.site{border-top:5px solid #7a3dd1} .tile.local{border-top:5px solid var(--ok)}
+  table{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0}
+  th{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;font-weight:500;border-bottom:1px solid var(--line);padding:5px 8px 5px 0}
+  td{padding:6px 8px 6px 0;border-bottom:1px solid var(--soft);vertical-align:top;word-break:break-word}
+  td.n,th.n{text-align:right;white-space:nowrap;padding-right:0;padding-left:8px}
+  .pill{font-size:10px;border:1px solid var(--muted);border-radius:10px;padding:1px 7px;color:var(--muted);margin-left:4px;white-space:nowrap}
+  .pill.new{color:var(--ok);border-color:var(--ok)} .pill.brand{color:var(--c1);border-color:var(--c1)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  .chart{width:100%;height:auto;display:block;margin:8px 0}
+  .legend{font-size:11px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:5px}
+  .split{height:14px;border:1px solid var(--line);border-radius:7px;overflow:hidden;display:flex;margin:6px 0}
+  .split i{display:block;height:100%} .split i.a{background:var(--c1)} .split i.b{background:#a9c2f7}
+  .empty{border:1px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--muted);font-size:12px;margin:10px 0}
+  .foot{font-size:10.5px;color:var(--muted);margin-top:34px;line-height:1.6}
+  #gate,#share{display:none}
+  .shareurl{display:flex;gap:8px;margin-top:8px} .shareurl input{flex:1;min-width:0}
+  body.embed .back{display:none}
+  @media (max-width:820px){.two{grid-template-columns:1fr}}
+  @media print{.noprint,.bar{display:none!important} body{padding:0} h2{break-after:avoid} .tile,table,.note2{break-inside:avoid}}
+</style>
+<link rel="stylesheet" href="/assets/theme.css">
+<script src="/assets/projects.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Monthly report</div>
+  <h1 id="title">Loading…</h1>
+  <p class="sub" id="sub"></p>
+  <div class="bar noprint">
+    <select id="month" aria-label="Month"></select>
+    <button class="btn ghost" id="print" type="button">Print or save as PDF</button>
+    <button class="btn ghost" id="shareBtn" type="button">Share link</button>
+    <a class="btn ghost back" id="back" href="../">← Back to the board</a>
+  </div>
+  <div id="share" class="noprint"></div>
+  <div id="msg"></div>
+  <div id="report"></div>
+  <div id="gate"><p class="sub">Open this page from the KPI monitor, or from a share link.</p></div>
+  <p class="foot" id="foot"></p>
+</div>
+<script>
+const API = 'https://mc2seo-tools-api.mylesclaffey.workers.dev/api';
+const qs = new URLSearchParams(location.search);
+let CODE = (qs.get('k') || '').trim();
+try { if (!CODE) CODE = sessionStorage.getItem('kpik') || ''; } catch (e) {}
+if (/^v-[a-f0-9]{24}$/i.test(CODE)) CODE = '';
+const ID = (qs.get('id') || '').trim(), TOKEN = (qs.get('s') || '').trim();
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = (v, d = 0) => (v == null ? '–' : Number(v).toLocaleString('en-GB', { maximumFractionDigits: d }));
+if (qs.get('embed') === '1') document.body.classList.add('embed');
+if (TOKEN) { $('back').style.display = 'none'; $('shareBtn').style.display = 'none'; }
+
+// Months: the last 12 that have finished.
+const months = [];
+{ const n = new Date(); for (let i = 1; i <= 12; i++) { const d = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() - i, 1)); months.push(d.toISOString().slice(0, 7)); } }
+const labelOf = m => new Date(m + '-01T00:00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+$('month').innerHTML = months.map(m => `<option value="${m}">${labelOf(m)}</option>`).join('');
+const want = qs.get('month'); if (want && months.includes(want)) $('month').value = want;
+
+async function call(path, body) {
+  try { return await (await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json(); }
+  catch (e) { return { error: 'Could not reach the service. Try again in a moment.' }; }
+}
+
+/* ---- pieces ---- */
+function change(c, dir) {   // a change in percent; dir 'down' = lower is better
+  if (c == null) return '<span class="delta flat">no earlier figure</span>';
+  if (c === 0) return '<span class="delta flat">no change</span>';
+  const good = dir === 'down' ? c < 0 : c > 0;
+  return `<span class="delta ${good ? 'up' : 'down'}">${c > 0 ? '▲' : '▼'} ${Math.abs(c)}%</span>`;
+}
+const pctCell = c => (c == null ? '<span class="sub">new</span>' : c === 0 ? '<span class="sub">0%</span>' : `<span style="color:var(--${c > 0 ? 'ok' : 'bad'})">${c > 0 ? '+' : ''}${c}%</span>`);
+function tile(h, prevLabel) {
+  const v = h.value, unit = h.unit || '';
+  const shown = v == null ? '–' : num(v, unit === '%' || unit === '★' || (h.label === 'Profile rating') ? 1 : 0);
+  const prev = h.prev != null ? `<div class="sub">${esc(prevLabel)}: ${num(h.prev, unit === '%' || unit === '★' ? 1 : 0)}${unit === '%' ? '%' : ''}</div>` : '';
+  return `<div class="tile ${h.source}"><div class="lbl">${esc(h.label)}</div><div class="n">${shown}${unit ? `<small>${esc(unit)}</small>` : ''}</div>${change(h.change_pct, h.dir)}${prev}</div>`;
+}
+function lineChart(series, fmtDate) {   // series: [{name, color, axis:'l'|'r', pts:[{d, v}]}]
+  const W = 960, H = 220, L = 46, R = 46, T = 10, B = 24, pw = W - L - R, ph = H - T - B;
+  const dates = [...new Set(series.flatMap(s => s.pts.map(p => p.d)))].sort();
+  if (dates.length < 2) return '<div class="empty">Not enough days to draw a chart.</div>';
+  const x = d => L + dates.indexOf(d) / (dates.length - 1) * pw;
+  const max = ax => Math.max(1, ...series.filter(s => s.axis === ax).flatMap(s => s.pts.map(p => p.v)));
+  const mx = { l: max('l'), r: max('r') }, hasR = series.some(s => s.axis === 'r');
+  const nice = v => { const p = 10 ** Math.floor(Math.log10(v)); const f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; };
+  const top = { l: nice(mx.l), r: nice(mx.r) };
+  const y = (v, ax) => T + ph - v / top[ax] * ph;
+  let g = '';
+  for (let i = 0; i <= 4; i++) {
+    const yy = T + ph - i / 4 * ph;
+    g += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="#e6e6e6"/><text x="${L - 6}" y="${yy + 4}" text-anchor="end" font-size="10" fill="#3d3d3d">${num(top.l * i / 4)}</text>`;
+    if (hasR) g += `<text x="${W - R + 6}" y="${yy + 4}" font-size="10" fill="#3d3d3d">${num(top.r * i / 4)}</text>`;
+  }
+  const ticks = [0, Math.floor((dates.length - 1) / 3), Math.floor(2 * (dates.length - 1) / 3), dates.length - 1];
+  g += ticks.map(i => `<text x="${x(dates[i])}" y="${H - 6}" text-anchor="middle" font-size="10" fill="#3d3d3d">${esc(fmtDate(dates[i]))}</text>`).join('');
+  for (const s of series) {
+    const d = s.pts.map((p, i) => `${i ? 'L' : 'M'}${x(p.d).toFixed(1)},${y(p.v, s.axis).toFixed(1)}`).join('');
+    g += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2"/>`;
+  }
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Daily trend">${g}</svg><div class="legend">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}${hasR ? (s.axis === 'r' ? ' (right axis)' : ' (left axis)') : ''}</span>`).join('')}</div>`;
+}
+const shortDate = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const rowsTable = (head, rows, empty) => rows && rows.length ? `<table><tr>${head.map((h, i) => `<th class="${i ? 'n' : ''}">${esc(h)}</th>`).join('')}</tr>${rows.join('')}</table>` : `<div class="empty">${esc(empty)}</div>`;
+
+/* ---- sections ---- */
+function searchHtml(r) {
+  const s = r.search, t = s.totals, p = s.previous, hasPrev = p.days > 0;
+  const bs = t.brand_share ?? 0;
+  const q = rowsTable(['Query', 'Clicks', 'vs last month', 'Impressions', 'Position'], s.queries.map(x => `<tr><td>${esc(x.key)}${x.brand ? '<span class="pill brand">brand</span>' : ''}${x.is_new ? '<span class="pill new">new</span>' : ''}</td><td class="n">${num(x.clicks)}</td><td class="n">${pctCell(x.change_pct)}</td><td class="n">${num(x.impressions)}</td><td class="n">${x.position ?? '–'}</td></tr>`), 'No query data stored for this month yet.');
+  const pg = rowsTable(['Page', 'Clicks', 'vs last month', 'Impressions'], s.pages.map(x => `<tr><td>${esc(x.key)}${x.is_new ? '<span class="pill new">new</span>' : ''}</td><td class="n">${num(x.clicks)}</td><td class="n">${pctCell(x.change_pct)}</td><td class="n">${num(x.impressions)}</td></tr>`), 'No page data stored for this month yet.');
+  const nr = rowsTable(['Query', 'Impressions', 'Clicks', 'Position'], s.new_rankings.map(x => `<tr><td>${esc(x.key)}</td><td class="n">${num(x.impressions)}</td><td class="n">${num(x.clicks)}</td><td class="n">${x.position ?? '–'}</td></tr>`), 'No queries appeared this month that were not there last month.');
+  const ct = s.countries ? rowsTable(['Country', 'Clicks', 'Share', 'vs last month'], s.countries.map(x => `<tr><td>${esc(x.country)}</td><td class="n">${num(x.clicks)}</td><td class="n">${x.share}%</td><td class="n">${pctCell(x.change_pct)}</td></tr>`), 'No country data.') : '<div class="empty">Country figures need the Search Console connection.</div>';
+  return `<h2>Search</h2><p class="sub">${esc(s.site)} · Search Console${s.complete ? '' : ` · only ${s.days} days stored for this month`}</p>
+    <div class="tiles">${[
+      { source: 'search', label: 'Clicks', value: t.clicks, change_pct: hasPrev ? pctOf(t.clicks, p.clicks) : null, prev: hasPrev ? p.clicks : null },
+      { source: 'search', label: 'Impressions', value: t.impressions, change_pct: hasPrev ? pctOf(t.impressions, p.impressions) : null, prev: hasPrev ? p.impressions : null },
+      { source: 'search', label: 'Click-through rate', unit: '%', value: t.ctr, change_pct: null, prev: hasPrev ? p.ctr : null },
+      { source: 'search', label: 'Average position', dir: 'down', value: t.position, change_pct: hasPrev && p.position ? pctOf(t.position, p.position) : null, prev: hasPrev ? p.position : null }
+    ].map(h => tile(h, r.previous_label)).join('')}</div>
+    <h3>Branded and non-branded clicks</h3>
+    <div class="split" title="${bs}% branded"><i class="a" style="width:${bs}%"></i><i class="b" style="width:${100 - bs}%"></i></div>
+    <p class="sub"><b>${num(t.brand_clicks)}</b> branded (${t.brand_share ?? 0}%${hasPrev && p.brand_share != null ? `, was ${p.brand_share}%` : ''}) · <b>${num(t.nonbrand_clicks)}</b> non-branded${hasPrev ? ` (was ${num(p.nonbrand_clicks)})` : ''}</p>
+    <div class="two"><div><h3>Top queries</h3>${q}</div><div><h3>Top pages</h3>${pg}</div></div>
+    <div class="two"><div><h3>New rankings</h3><p class="hint">Queries that showed up this month and were not there last month.</p>${nr}</div><div><h3>Countries</h3>${ct}</div></div>`;
+}
+const pctOf = (c, p) => (p > 0 ? Math.round((c - p) / p * 1000) / 10 : null);
+
+function siteHtml(r) {
+  const s = r.site, t = s.totals, p = s.previous, hasPrev = p.days > 0;
+  const T = (label, key) => tile({ source: 'site', label, value: t[key], change_pct: hasPrev ? pctOf(t[key], p[key]) : null, prev: hasPrev ? p[key] : null }, r.previous_label);
+  const src = rowsTable(['Source / medium', 'Sessions', 'vs last month', 'Key events'], (s.sources || []).map(x => `<tr><td>${esc(x.key)}</td><td class="n">${num(x.sessions)}</td><td class="n">${pctCell(x.change_pct)}</td><td class="n">${num(x.key_events)}</td></tr>`), 'No source data for this month.');
+  const land = rowsTable(['Landing page', 'Sessions', 'vs last month', 'Key events'], (s.landing || []).map(x => `<tr><td>${esc(x.key)}</td><td class="n">${num(x.sessions)}</td><td class="n">${pctCell(x.change_pct)}</td><td class="n">${num(x.key_events)}</td></tr>`), 'No landing page data for this month.');
+  const ev = rowsTable(['Key event', 'Count', 'vs last month'], (s.events || []).map(x => `<tr><td>${esc(x.key)}</td><td class="n">${num(x.key_events)}</td><td class="n">${pctCell(x.change_pct)}</td></tr>`), 'No key events were recorded this month.');
+  return `<h2>Site</h2><p class="sub">Google Analytics</p>
+    <div class="tiles">${T('Sessions', 'sessions')}${T('Users', 'users')}${T('Engaged sessions', 'engaged_sessions')}${T('Key events', 'key_events')}${T('Organic search sessions', 'organic_sessions')}</div>
+    <div class="two"><div><h3>Where visits came from</h3>${src}</div><div><h3>Landing pages</h3>${land}</div></div>
+    <h3>Key events</h3>${ev}`;
+}
+
+function localHtml(r) {
+  const l = r.local, prev = l.previous || {};
+  const T = (label, key, o = {}) => tile({ source: 'local', label, value: l[key], change_pct: prev[key] != null && l[key] != null ? pctOf(l[key], prev[key]) : null, prev: prev[key] ?? null, ...o }, r.previous_label);
+  const issues = l.issues.length ? `<ul style="margin:6px 0 0 18px;font-size:12px">${l.issues.map(i => `<li class="${i.status === 'bad' ? 'bad' : ''}"><b>${esc(i.label)}</b>: ${esc(i.detail)}</li>`).join('')}</ul>` : '<p class="sub">No problems found.</p>';
+  const hist = rowsTable(['Checked', 'Rating', 'Reviews', 'Photos', 'Maps rank'], l.history.map(h => `<tr><td>${esc(h.date)}</td><td class="n">${h.rating ?? '–'}</td><td class="n">${num(h.reviews)}</td><td class="n">${num(h.photos)}</td><td class="n">${h.rank ?? '–'}</td></tr>`), 'No history yet.');
+  return `<h2>Local</h2><p class="sub">${esc(l.name || '')}${l.address ? ' · ' + esc(l.address) : ''}${l.category ? ' · ' + esc(l.category) : ''}${l.claimed === false ? ' · <b style="color:var(--bad)">not claimed</b>' : ''}</p>
+    <div class="tiles">${T('Profile rating', 'rating', { unit: '★' })}${T('Reviews', 'reviews')}${T('Photos', 'photos')}${T('Maps rank', 'rank', { dir: 'down' })}</div>
+    ${l.keyword ? `<p class="hint">Maps rank is for the search "${esc(l.keyword)}", from the business's own address.</p>` : ''}
+    <h3>Profile checks: ${l.checklist.ok} fine, ${l.checklist.warn} to look at, ${l.checklist.bad} to fix</h3>${issues}
+    <h3>History</h3>${hist}`;
+}
+
+function render(r) {
+  document.title = r.board.name + ' · ' + r.label + ' | Monthly report';
+  $('title').textContent = r.board.name + (r.board.site ? ' · ' + r.board.site : '');
+  $('sub').textContent = r.label + ' compared with ' + r.previous_label;
+  const hl = (r.highlights || []).map(h => `<li class="${h.tone}">${esc(h.text)}</li>`).join('');
+  let h = `<div class="note2"><b>${esc(r.label)} in brief.</b>${r.commentary ? ' ' + esc(r.commentary) : ''}${hl ? `<ul>${hl}</ul>` : ''}${!hl && !r.commentary ? ' Nothing stands out this month.' : ''}</div>`;
+  if (r.headline.length) h += `<div class="tiles">${r.headline.map(x => tile(x, r.previous_label)).join('')}</div>`;
+  const series = [];
+  if (r.search) series.push({ name: 'Search clicks', color: '#2f6fed', axis: 'l', pts: r.search.daily.map(d => ({ d: d.date, v: d.clicks })) });
+  if (r.site) series.push({ name: 'Website sessions', color: '#ff3d00', axis: 'r', pts: r.site.daily.map(d => ({ d: d.date, v: d.sessions })) });
+  if (series.length) h += lineChart(series, shortDate);
+  if (r.search) h += searchHtml(r);
+  if (r.site) h += siteHtml(r);
+  if (r.local) h += localHtml(r);
+  if (!r.search && !r.site && !r.local) h += '<div class="empty">This board has no Search Console, Google Analytics or Business Profile KPIs yet, so there is nothing to report on.</div>';
+  if (r.notes.length) h += `<div class="empty noprint">${r.notes.map(esc).join('<br>')}</div>`;
+  $('report').innerHTML = h;
+  $('foot').textContent = 'Generated ' + new Date(r.generated_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) + '. Search figures come from Search Console, site figures from Google Analytics and local figures from the Business Profile as last analysed.';
+}
+
+async function load() {
+  $('msg').innerHTML = ''; $('report').innerHTML = '<p class="sub">Building the report…</p>';
+  const month = $('month').value;
+  try { const u = new URL(location.href); u.searchParams.set('month', month); history.replaceState(null, '', u.pathname + u.search); } catch (e) {}
+  const r = TOKEN ? await call('/kpi/report-shared', { t: TOKEN, month }) : await call('/kpi/report', { code: CODE, id: ID, month });
+  if (r.error) { $('report').innerHTML = ''; $('msg').innerHTML = `<div class="err">${esc(r.error)}</div>`; return; }
+  render(r);
+}
+$('month').onchange = load;
+$('print').onclick = () => window.print();
+
+// The board's share link: the same link that shows the board read-only also opens this report.
+$('shareBtn').onclick = async () => {
+  const box = $('share'); box.style.display = 'block'; box.innerHTML = '<p class="sub">Getting the link…</p>';
+  let d = await call('/kpi/share-list', { code: CODE, id: ID });
+  if (d.error) { box.innerHTML = `<div class="err">${esc(d.error)}</div>`; return; }
+  let link = (d.links || [])[0];
+  if (!link) { const c = await call('/kpi/share-create', { code: CODE, id: ID }); if (c.error) { box.innerHTML = `<div class="err">${esc(c.error)}</div>`; return; } link = c.link; }
+  const url = location.origin + '/tools/kpi-monitor/report/?s=' + encodeURIComponent(link.t);
+  box.innerHTML = `<p class="sub">Anyone with this link sees the report read-only, with no sign-in, for any month. Revoke it from the board page.</p><div class="shareurl"><input readonly id="shurl" value="${esc(url)}"><button class="btn ghost" id="shcopy" type="button">Copy</button></div>`;
+  $('shcopy').onclick = async () => { try { await navigator.clipboard.writeText(url); $('shcopy').textContent = 'Copied'; } catch (e) { $('shurl').select(); } };
+};
+
+if (TOKEN) load();
+else if (CODE && ID) { try { sessionStorage.setItem('kpik', CODE); } catch (e) {} $('back').href = '../?k=' + encodeURIComponent(CODE); load(); }
+else { $('title').textContent = 'Monthly report'; $('report').innerHTML = ''; $('gate').style.display = 'block'; $('month').style.display = 'none'; $('print').style.display = 'none'; $('shareBtn').style.display = 'none'; }
+</script>
+</body>
+</html>
