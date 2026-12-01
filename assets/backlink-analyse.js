@@ -236,6 +236,16 @@
     const cov = (key) => { const hit = cleanDoms.filter(d => (d.scores[key] || 0) >= 50); return { domains: hit.length, pct: cleanDoms.length ? Math.round(hit.length / cleanDoms.length * 100) : 0, examples: hit.slice(0, 4).map(d => d.domain) }; };
     const coverage = { geo: placeStems.length ? cov('geo') : null, listings: cov('listings'), maps: cov('maps'), generic: cov('generic'), niche: cov('niche') };
 
+    const PLATFORMS = [['Facebook', /(^|\.)facebook\.com$/], ['Instagram', /(^|\.)instagram\.com$/], ['LinkedIn', /(^|\.)linkedin\.com$/], ['X / Twitter', /(^|\.)(x|twitter)\.com$/], ['YouTube', /(^|\.)youtube\.com$/], ['Pinterest', /(^|\.)pinterest\.[a-z.]+$/], ['TikTok', /(^|\.)tiktok\.com$/]];
+    const social = PLATFORMS.map(([name, rx]) => {
+      const hit = rows.filter(r => (r.verdict === 'ok' || r.verdict === 'review') && rx.test(r._d));
+      return { platform: name, links: hit.length, dofollow: hit.some(r => r.dofollow), example: hit[0] ? hit[0].url_from : null };
+    });
+    // the pages the clean links point at, for the redirect / canonical check
+    const tcount = {};
+    rows.forEach(r => { if ((r.verdict === 'ok' || r.verdict === 'review') && /^https?:\/\//i.test(r.url_to || '')) tcount[r.url_to] = (tcount[r.url_to] || 0) + 1; });
+    const targets = Object.keys(tcount).map(u => ({ url: u, links: tcount[u] })).sort((x, y) => y.links - x.links).slice(0, 25);
+
     const notes = [];
     const spamShare = rows.length ? Math.round((countV(rows, 'spam') + countV(rows, 'suspicious')) / rows.length * 100) : 0;
     if (spamShare >= 40) notes.push('Most of this profile (' + spamShare + '% of links) is spam or link-seller promotion. Links like these are normally ignored by Google, so treat it as noise to monitor rather than an emergency. A disavow is only worth the effort if you have had a manual action or the volume keeps growing.');
@@ -257,7 +267,7 @@
       },
       links: rows, domains: doms.sort((x, y) => y.score - x.score || y.links - x.links), clusters: clusters.slice(0, 25),
       anchors: { mix, pct: Object.fromEntries(Object.keys(mix).map(k => [k, pct(mix[k])])), missed, wanted, hasComp: comp.length > 0 },
-      landing: landingList.slice(0, 12), hosts, notes, kinds, coverage
+      landing: landingList.slice(0, 12), hosts, notes, kinds, coverage, social, targets
     };
   }
 

@@ -120,7 +120,12 @@
   .modes{display:none;gap:8px;margin-bottom:18px}
   .modebtn{flex:1;font-family:'Archivo',sans-serif;font-size:13.5px;font-weight:700;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:11px;cursor:pointer}
   .modebtn.on{background:var(--ink);color:#fff}
-  #anBox{display:none}
+  #anBox,#wBox{display:none}
+  .wcard{border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0;background:var(--card)}
+  .wcard .wh{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+  .wcard b{font-family:'Archivo',sans-serif;font-size:15px}
+  .wspark{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;font-size:11px;color:var(--muted)}
+  .wspark span{border:1px solid var(--line);border-radius:6px;padding:2px 7px}
   #anBox select,#anBox input[type=file]{width:100%;font-family:'IBM Plex Mono',monospace;font-size:13px;padding:10px 11px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink)}
   .hint{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}
   .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
@@ -152,7 +157,7 @@
     <h1>Backlink profile check</h1>
     <p class="lede">Real backlink data, not a guess: how many domains actually link to a site, how many total backlinks, the dofollow/nofollow split, and DataForSEO's own domain rank score — free, no code needed. An access code unlocks the top-20 referring-domains list and competitor comparison.</p>
 
-    <div class="modes" id="modes"><button type="button" class="modebtn on" data-mode="profile">Profile check</button><button type="button" class="modebtn" data-mode="analyse">Analyse links</button></div>
+    <div class="modes" id="modes"><button type="button" class="modebtn on" data-mode="profile">Profile check</button><button type="button" class="modebtn" data-mode="analyse">Analyse links</button><button type="button" class="modebtn" data-mode="watch">Weekly watch</button></div>
     <div class="field"><label for="website">Website</label><input id="website" type="text" placeholder="yoursite.com"></div>
 
     <div id="anBox">
@@ -160,12 +165,20 @@
         <p class="hint">Used to spot links from pages that have nothing to do with the business, and to list anchor wording you do not have yet.</p></div>
       <div class="field"><label for="anPlace">Where it operates (city, region)</label><input id="anPlace" type="text" placeholder="St. George, Utah">
         <p class="hint">Used for the geographic score: how many links come from pages that name your area.</p></div>
+      <div id="anOnly">
       <div class="field"><label for="anComp">Competitors (optional, up to 3, comma separated)</label><input id="anComp" type="text" placeholder="competitor1.com, competitor2.com">
         <p class="hint">Loads each one's first 1,000 links (a few cents each) to find sites that link to them but not to you, and the anchor wording they earn.</p></div>
       <div class="field"><label for="anSrc">Where the links come from</label>
         <select id="anSrc"><option value="1000">Load from Brand Checker: first 1,000 links</option><option value="5000">Load from Brand Checker: first 5,000 links</option><option value="10000">Load from Brand Checker: first 10,000 links</option><option value="csv">Upload a CSV (free)</option></select></div>
       <div class="field" id="anFileBox" style="display:none"><input id="anFile" type="file" accept=".csv,text/csv">
         <p class="hint">Any export with columns for the linking page, anchor text and the page it links to. Brand Checker's own download works as is.</p></div>
+      </div>
+    </div>
+
+    <div id="wBox">
+      <div class="field"><label for="wEmail">Email for the weekly report</label><input id="wEmail" type="text" placeholder="you@company.com"></div>
+      <p class="hint">Every Monday: links gained and lost since the last check, the good ones separated from spam, and a warning when a new link points at a broken or redirected page. A quiet week sends nothing. Counting starts today.</p>
+      <div id="wList" style="margin-top:18px"></div>
     </div>
 
     <div id="compUnlocked" style="display:none">
@@ -245,14 +258,17 @@ let MODE = 'profile';
 document.querySelectorAll('.modebtn').forEach(b => b.onclick = () => {
   MODE = b.dataset.mode;
   document.querySelectorAll('.modebtn').forEach(x => x.classList.toggle('on', x === b));
-  const an = MODE === 'analyse';
-  $('anBox').style.display = an ? 'block' : 'none';
-  $('compUnlocked').style.display = an ? 'none' : 'block';
-  $('go').textContent = an ? 'Analyse links' : 'Check backlinks';
-  $('costNote').textContent = an ? 'Loading links costs a few cents per 1,000 (saved for a week, so repeats are free). Uploading a CSV costs nothing.' : 'Real cost per domain, cached 7 days — backlink profiles don\'t shift day to day.';
+  const an = MODE === 'analyse', wt = MODE === 'watch';
+  $('anBox').style.display = (an || wt) ? 'block' : 'none';
+  $('anOnly').style.display = an ? 'block' : 'none';
+  $('wBox').style.display = wt ? 'block' : 'none';
+  $('compUnlocked').style.display = (an || wt) ? 'none' : 'block';
+  $('go').textContent = an ? 'Analyse links' : wt ? 'Start watching' : 'Check backlinks';
+  $('costNote').textContent = an ? 'Loading links costs a few cents per 1,000 (saved for a week, so repeats are free). Uploading a CSV costs nothing.' : wt ? 'Two small backlink requests a week per site (a few cents).' : 'Real cost per domain, cached 7 days — backlink profiles don\'t shift day to day.';
+  if (wt) loadWatches();
 });
 $('anSrc').onchange = () => { $('anFileBox').style.display = $('anSrc').value === 'csv' ? 'block' : 'none'; };
-$('go').onclick = () => (MODE === 'analyse' ? runAnalyse() : run());
+$('go').onclick = () => (MODE === 'analyse' ? runAnalyse() : MODE === 'watch' ? startWatch() : run());
 $('back').onclick = () => { $('results').style.display = 'none'; $('form').style.display = 'block'; document.body.classList.remove('wide'); };
 
 async function run(){
@@ -511,6 +527,7 @@ async function runAnalyse(){
   $('rTitle').textContent = AN.site || website || 'Uploaded links';
   document.body.classList.add('wide');
   $('out').innerHTML = renderAnalysis(AN);
+  loadTargets(AN);
 }
 function anTable(a){
   const f = a.filter;
@@ -563,6 +580,10 @@ function renderAnalysis(a){
       '<div class="lkbar"><select id="gapKind"><option value="">All types</option>' + Object.keys(a.gap.byKind).map(k => '<option>' + esc(k) + '</option>').join('') + '</select><button class="lkbtn alt" type="button" data-andl="gap">Download the gap (CSV)</button></div><div id="gapTable">' + gapTable(a, '') + '</div>');
   }
 
+  h.push('<h3 class="sec">Social profiles linking to you</h3>' + (a.social.some(x => x.links) ? '' : '<p class="lknote">No social profile links to the site in this data.</p>') +
+    '<table class="lk"><tr><th>Platform</th><th>Links</th><th>Follow</th></tr>' + a.social.map(x => '<tr><td>' + esc(x.platform) + '</td><td>' + (x.links ? x.links : '<span style="color:var(--bad)">none found</span>') + '</td><td>' + (x.links ? (x.dofollow ? 'dofollow' : 'nofollow') : '') + '</td></tr>').join('') + '</table>' +
+    '<p class="lknote">Profiles that exist but are missing here either do not link to your site or are not in the loaded links. Most social links are nofollow: they matter for brand signals and discovery, not rankings.</p>');
+  h.push('<h3 class="sec">Pages your links point at</h3><div id="tgtBox"><p class="lknote">Checking redirects, errors, noindex and canonical on the ' + a.targets.length + ' most linked pages…</p></div>');
   h.push('<h3 class="sec">Missed anchor opportunities</h3>');
   if (a.anchors.hasComp){
     h.push(a.anchors.missed.length
@@ -604,6 +625,59 @@ $('out').addEventListener('click', e => {
 });
 $('out').addEventListener('change', e => { if (e.target.id === 'gapKind' && AN && AN.gap){ $('gapTable').innerHTML = gapTable(AN, e.target.value); return; }
   if (e.target.id === 'anFilter' && AN){ AN.filter = e.target.value; AN.shown = 200; $('anTable').innerHTML = anTable(AN); } });
+
+async function loadTargets(a){
+  const box = $('tgtBox'); if (!box) return;
+  if (!a.targets.length){ box.innerHTML = '<p class="lknote">No linked pages to check.</p>'; return; }
+  let d; try { d = await (await fetch(API + '/backlinks/targets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: CODE, urls: a.targets.map(t => t.url) }) })).json(); } catch (e) { d = { error: 'could not reach the API' }; }
+  if (!$('tgtBox')) return;
+  if (d.error){ box.innerHTML = '<p class="lknote">' + esc(d.error) + '</p>'; return; }
+  const links = new Map(a.targets.map(t => [t.url, t.links]));
+  const NAME = { ok: 'Fine', broken: 'Broken', noindex: 'Noindex', canonical: 'Canonical elsewhere', redirect: 'Redirects', 'redirect-minor': 'Redirects (same page)', unreachable: 'Did not answer' };
+  const bad = d.targets.filter(t => t.issue !== 'ok'), lost = bad.filter(t => t.issue !== 'redirect-minor').reduce((n, t) => n + (links.get(t.url) || 0), 0);
+  box.innerHTML = (bad.length ? '<p class="note">' + bad.length + ' of ' + d.targets.length + ' linked pages have an issue' + (lost ? ', covering ' + lost + ' links that do not pass their full value' : '') + '. Fix with a redirect to the right page, or ask the linking sites to update the link.</p>' : '<p class="lknote">All ' + d.targets.length + ' most linked pages answer normally.</p>') +
+    '<div class="lkwrap"><table class="lk"><tr><th>Page linked to</th><th>Links</th><th>Result</th></tr>' + d.targets.sort((x, y) => (x.issue === 'ok') - (y.issue === 'ok') || (links.get(y.url) || 0) - (links.get(x.url) || 0)).map(t => '<tr><td>' + esc(t.url) + (t.detail ? '<span class="sub">' + esc(t.detail) + '</span>' : '') + '</td><td>' + (links.get(t.url) || '') + '</td><td>' + esc(NAME[t.issue] || t.issue) + (t.status ? ' <span class="sub">' + t.status + '</span>' : '') + '</td></tr>').join('') + '</table></div>';
+}
+
+/* ---- Weekly watch ---- */
+async function blw(path, body){
+  try { return await (await fetch(API + '/blw/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ code: CODE }, body || {})) })).json(); } catch (e) { return { error: 'could not reach the API' }; }
+}
+async function startWatch(){
+  const site = $('website').value.trim(), email = $('wEmail').value.trim();
+  const fail = m => { $('go').textContent = m; setTimeout(() => $('go').textContent = 'Start watching', 2200); };
+  if (!site) return fail('Add a website first');
+  if (!email) return fail('Add an email first');
+  $('go').disabled = true;
+  const d = await blw('create', { site, email, keywords: $('anKw').value, places: $('anPlace').value });
+  $('go').disabled = false;
+  if (d.error) return fail(d.error.slice(0, 60));
+  loadWatches(d.note);
+}
+async function loadWatches(note){
+  const box = $('wList'); box.innerHTML = '<p class="lknote">Loading…</p>';
+  const d = await blw('list');
+  if (d.error){ box.innerHTML = '<p class="err">' + esc(d.error) + '</p>'; return; }
+  box.innerHTML = (note ? '<p class="note">' + esc(note) + '</p>' : '') + (d.watches.length ? d.watches.map(w =>
+    '<div class="wcard" data-w="' + esc(w.id) + '"><div class="wh"><b>' + esc(w.site) + '</b><span class="tag ' + (w.status === 'active' ? 'do' : 'no') + '">' + esc(w.status) + '</span></div>' +
+    '<p class="lknote">Emails ' + esc(w.email) + ' · last checked ' + esc(w.last_checked || 'not yet') + (w.error ? ' · ' + esc(w.error) : '') + '</p>' +
+    (w.history.length ? '<div class="wspark">' + w.history.slice(0, 8).map(h => '<span>' + esc(h.date.slice(5)) + ': +' + h.new + ' / -' + h.lost + (h.spam ? ' · ' + h.spam + ' spam' : '') + '</span>').join('') + '</div>' : '<p class="lknote">No weekly results yet.</p>') +
+    '<div class="lkbar"><button class="lkbtn" type="button" data-wa="events">Show changes</button><button class="lkbtn alt" type="button" data-wa="check">Check now</button><button class="lkbtn alt" type="button" data-wa="toggle">' + (w.status === 'active' ? 'Pause' : 'Resume') + '</button><button class="lkbtn alt" type="button" data-wa="delete">Delete</button></div><div class="wdetail"></div></div>').join('') : '<p class="lknote">No sites watched yet. Add one above.</p>');
+}
+const EVC = { ok: 'Looks fine', review: 'Check relevance', suspicious: 'Suspicious', spam: 'Spam' };
+function renderEvents(evs){
+  if (!evs.length) return '<p class="lknote">Nothing recorded yet.</p>';
+  return '<div class="lkwrap"><table class="lk"><tr><th>Change</th><th>Linking page</th><th>Type</th><th>Verdict</th><th>Note</th></tr>' + evs.map(e =>
+    '<tr><td><span class="tag ' + (e.type === 'new' ? 'do' : 'no') + '">' + (e.type === 'new' ? 'new' : 'lost') + '</span><span class="sub">' + esc(e.date) + '</span></td><td>' + esc(e.domain) + (e.rank ? ' <span class="sub">rank ' + e.rank + '</span>' : '') + '<span class="sub">' + esc(e.url_from) + '</span></td><td>' + esc(e.kind) + '</td><td>' + esc(EVC[e.verdict] || e.verdict) + '</td><td>' + (e.target_issue ? esc(e.target_issue.detail) : '') + '</td></tr>').join('') + '</table></div>';
+}
+$('wList').addEventListener('click', async e => {
+  const t = e.target.closest('[data-wa]'); if (!t) return;
+  const card = t.closest('.wcard'), id = card.dataset.w, det = card.querySelector('.wdetail');
+  if (t.dataset.wa === 'events'){ det.innerHTML = '<p class="lknote">Loading…</p>'; const d = await blw('get', { id }); det.innerHTML = d.error ? '<p class="err">' + esc(d.error) + '</p>' : renderEvents(d.events); }
+  else if (t.dataset.wa === 'check'){ det.innerHTML = '<p class="lknote">Checking…</p>'; const d = await blw('check', { id }); det.innerHTML = d.error ? '<p class="err">' + esc(d.error) + '</p>' : '<p class="lknote">Done: ' + d.check.new + ' new, ' + d.check.lost + ' lost since the last check' + (d.check.partial ? ' (some data could not be read)' : '') + '.</p>' + renderEvents(d.events); }
+  else if (t.dataset.wa === 'toggle'){ const d = await blw('update', { id, status: t.textContent === 'Pause' ? 'paused' : 'active' }); if (d.error) det.innerHTML = '<p class="err">' + esc(d.error) + '</p>'; else loadWatches(); }
+  else if (t.dataset.wa === 'delete'){ if (!confirm('Delete this watch and its history?')) return; await blw('delete', { id }); loadWatches(); }
+});
 // Inside the Local Search platform: fill in the selected project's website.
 if (window.bcProject) bcProject.on(function (p) {
   if (p.website) $('website').value = p.website.replace(/^https?:\/\//i, '').replace(/\/$/, '');
