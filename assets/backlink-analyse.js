@@ -32,6 +32,46 @@
     return p;
   }
 
+
+  /* ---- what kind of link is it: five scores (0-100) and one label ---- */
+  const MAP_HOST = /(^|\.)(maps\.apple\.com|mapquest\.com|waze\.com|openstreetmap\.org|mapcarta\.com|wikimapia\.org|here\.com|tomtom\.com|citymaps\.com|g\.page)$/;
+  const MAP_PATH = /(\/maps?\/|goo\.gl\/maps|maps\.google)/i;
+  const LISTING_HOST = /(^|\.)(yelp\.[a-z.]+|facebook\.com|linkedin\.com|birdeye\.com|trustpilot\.com|bbb\.org|yellowpages\.[a-z.]+|yell\.com|manta\.com|cylex[a-z.-]*|hotfrog\.[a-z.]+|brownbook\.net|foursquare\.com|nextdoor\.com|healthgrades\.com|zocdoc\.com|vitals\.com|webmd\.com|ratemds\.com|angi\.com|angieslist\.com|houzz\.com|thumbtack\.com|tripadvisor\.[a-z.]+|clutch\.co|g2\.com|capterra\.com|glassdoor\.[a-z.]+|gelbeseiten\.de|dasoertliche\.de|11880\.com|europages\.[a-z.]+|kompass\.com|firmy\.cz|zlatestranky\.cz|pagesjaunes\.fr|paginegialle\.it|paginasamarillas\.es|goldenpages\.[a-z.]+|local\.yahoo\.com|superpages\.com|merchantcircle\.com|chamberofcommerce\.com|opendi\.[a-z.]+|cybo\.com|whitepages\.com)$/;
+  const SOCIAL_HOST = /(^|\.)(facebook\.com|instagram\.com|linkedin\.com|x\.com|twitter\.com|youtube\.com|pinterest\.[a-z.]+|tiktok\.com|reddit\.com|medium\.com|tumblr\.com)$/;
+  const JOB = /(applytojob|indeed\.|ziprecruiter|glassdoor|\/jobs?\/|careers?\b|hiring|job (opening|board)|dental assistant|office manager)/i;
+  const DIRLIKE = /(director(y|ies)|listings?\b|find an? |near me|compare|yellow ?pages|business (list|finder)|catalog(ue)?|finder\b|\bbest\b.+\bin\b|\btop \d+|\d+ best)/i;
+  const LISTLIKE = /(reviews?|ratings?|opening hours|hours of operation|phone number|\baddress\b|profile|contact (details|us)|book (an )?appointment)/i;
+  const LOCAL = /(chamber|council|city of|town of|county|\.gov\b|\.edu\b|school|church|rotary|lions club|gazette|herald|tribune|times\b|news|press|community|association|society)/i;
+
+  function classify(r, ctx) {
+    const d = lc(r._d), path = lc((() => { try { return new URL(r.url_from).pathname; } catch (e) { return ''; } })());
+    const t = lc(r.title), a = lc(r.anchor), u = lc(r.url_from);
+    const hay = t + ' ' + u + ' ' + d;
+    const relevant = ctx.kw.length ? ctx.kw.some(s => hay.includes(s)) : false;
+    const knownList = LISTING_HOST.test(d);
+    const dirlike = DIRLIKE.test(t + ' ' + d + ' ' + path);
+    const sc = { geo: null, listings: 0, maps: 0, generic: 0, niche: 0 };
+    if (ctx.places.length) {
+      sc.geo = Math.min(100, (ctx.places.some(s => lc(t).includes(s)) ? 55 : 0) + (ctx.places.some(s => u.includes(s)) ? 25 : 0) + (ctx.places.some(s => a.includes(s)) ? 20 : 0));
+    }
+    sc.maps = MAP_HOST.test(d) ? 100 : (MAP_PATH.test(u) ? 60 : (/\/places?\//.test(u) ? 35 : 0));
+    sc.listings = knownList ? 90 : (LISTLIKE.test(t) ? (hay.replace(/[^a-z0-9]/g, '').includes(ctx.brand) && ctx.brand ? 75 : 55) : 0);
+    sc.generic = dirlike && !relevant ? 70 : (dirlike ? 40 : (knownList ? 30 : 0));
+    sc.niche = dirlike && relevant ? 85 : (knownList && relevant ? 60 : 0);
+    let kind;
+    if (r.verdict === 'spam' || r.verdict === 'suspicious') kind = 'Spam / suspicious';
+    else if (sc.maps >= 70) kind = 'Maps';
+    else if (SOCIAL_HOST.test(d)) kind = 'Social profile';
+    else if (JOB.test(t + ' ' + u)) kind = 'Job board';
+    else if (sc.niche >= 70) kind = 'Niche directory';
+    else if (knownList || sc.listings >= 75) kind = 'Listing / profile';
+    else if (sc.generic >= 60) kind = 'Generic directory';
+    else if (sc.listings >= 55) kind = 'Listing / profile';
+    else if (LOCAL.test(t + ' ' + d)) kind = 'Local / community / press';
+    else kind = 'Editorial / other';
+    return { kind, scores: sc };
+  }
+
   /* ---- CSV in: the same columns Brand Checker's own download writes, and most tools' exports ---- */
   function parseCsv(text) {
     text = String(text || '').replace(/^﻿/, '');
@@ -79,6 +119,8 @@
     const keywords = (opts.keywords || []).map(k => lc(k).trim()).filter(Boolean);
     const kwStems = [...new Set(keywords.flatMap(k => k.split(/[\s,\/&]+/)).map(w => w.replace(/[^a-zÀ-ɏ]/g, '')).filter(w => w.length >= 4).map(w => w.slice(0, 4)))];
 
+    const placeStems = [...new Set((opts.places || []).flatMap(k => lc(k).split(/[\s,\/&]+/)).map(w => w.replace(/[^a-z\u00c0-\u024f]/g, '')).filter(w => w.length >= 4).map(w => w.slice(0, 4)))];
+
     // repeated templates across different domains: the footprint of a campaign or network
     const titleDoms = {}, anchorDoms = {}, sigDoms = {};
     const add = (m, k, d) => { if (!k) return; (m[k] = m[k] || new Set()).add(d); };
@@ -118,14 +160,18 @@
       r.reasons = why;
     });
 
+    const cctx = { kw: kwStems, places: placeStems, brand };
+    rows.forEach(r => { const c = classify(r, cctx); r.kind = c.kind; r.scores = c.scores; });
+
     // domains: worst link decides
     const dom = {};
     rows.forEach(r => {
-      const d = dom[r._d] = dom[r._d] || { domain: r._d, links: 0, score: 0, verdict: 'ok', rank: r.domain_rank, reasons: [] };
+      const d = dom[r._d] = dom[r._d] || { domain: r._d, links: 0, score: -1, verdict: 'ok', rank: r.domain_rank, reasons: [], kind: r.kind, scores: r.scores, title: r.title, url: r.url_from, dofollow: r.dofollow };
       d.links++;
-      if (r.score > d.score) { d.score = r.score; d.verdict = r.verdict; d.reasons = r.reasons; }
+      if (r.score > d.score) { d.score = r.score; d.verdict = r.verdict; d.reasons = r.reasons; d.kind = r.kind; d.scores = r.scores; d.title = r.title; d.url = r.url_from; }
+      if (r.dofollow) d.dofollow = true;
     });
-    const doms = Object.values(dom);
+    const doms = Object.values(dom); doms.forEach(d => { if (d.score < 0) d.score = 0; });
     const countV = (arr, v) => arr.filter(x => x.verdict === v).length;
 
     // clusters worth showing as a group
@@ -160,12 +206,11 @@
     let missed = [];
     const comp = opts.compLinks || [];
     if (comp.length) {
-      const compSite = opts.compSite ? host(opts.compSite) : '';
-      const compBrand = rootOf(compSite).split('.')[0].replace(/[^a-z0-9]/g, '');
+      const compBrands = [].concat(opts.compSites || opts.compSite || []).map(x => rootOf(host(x)).split('.')[0].replace(/[^a-z0-9]/g, '')).filter(Boolean);
       const by = {};
       comp.forEach(r => {
         const a = normText(r.anchor); const flat = a.replace(/\s/g, '');
-        if (a.length < 4 || GENERIC_ANCHOR.test(lc(r.anchor)) || (compBrand && flat.includes(compBrand)) || /\.[a-z]{2,}/.test(lc(r.anchor)) || SELLER.test(r.anchor || '')) return;
+        if (a.length < 4 || GENERIC_ANCHOR.test(lc(r.anchor)) || compBrands.some(b => flat.includes(b)) || /\.[a-z]{2,}/.test(lc(r.anchor)) || SELLER.test(r.anchor || '')) return;
         const e = by[a] = by[a] || { anchor: r.anchor, domains: new Set() };
         e.domains.add(lc(r.domain_from || host(r.url_from)));
       });
@@ -185,6 +230,11 @@
     const landingList = Object.keys(landing).map(p => ({ path: p, links: landing[p] })).sort((x, y) => y.links - x.links);
     const cleanN = clean.length;
     const pct = n => (cleanN ? Math.round(n / cleanN * 100) : 0);
+
+    const cleanDoms = doms.filter(d => d.verdict === 'ok' || d.verdict === 'review');
+    const kinds = {}; cleanDoms.forEach(d => { kinds[d.kind] = (kinds[d.kind] || 0) + 1; });
+    const cov = (key) => { const hit = cleanDoms.filter(d => (d.scores[key] || 0) >= 50); return { domains: hit.length, pct: cleanDoms.length ? Math.round(hit.length / cleanDoms.length * 100) : 0, examples: hit.slice(0, 4).map(d => d.domain) }; };
+    const coverage = { geo: placeStems.length ? cov('geo') : null, listings: cov('listings'), maps: cov('maps'), generic: cov('generic'), niche: cov('niche') };
 
     const notes = [];
     const spamShare = rows.length ? Math.round((countV(rows, 'spam') + countV(rows, 'suspicious')) / rows.length * 100) : 0;
@@ -207,13 +257,36 @@
       },
       links: rows, domains: doms.sort((x, y) => y.score - x.score || y.links - x.links), clusters: clusters.slice(0, 25),
       anchors: { mix, pct: Object.fromEntries(Object.keys(mix).map(k => [k, pct(mix[k])])), missed, wanted, hasComp: comp.length > 0 },
-      landing: landingList.slice(0, 12), hosts, notes
+      landing: landingList.slice(0, 12), hosts, notes, kinds, coverage
     };
+  }
+
+
+  /* ---- link gap: sites that link to competitors but not to you ---- */
+  function gap(own, comps) {
+    const mine = new Set(own.links.map(r => rootOf(r._d)));
+    const by = {};
+    comps.forEach(c => {
+      c.res.domains.forEach(d => {
+        if (d.verdict !== 'ok' && d.verdict !== 'review') return;
+        const root = rootOf(d.domain);
+        if (mine.has(root)) return;
+        const e = by[root] = by[root] || { domain: d.domain, competitors: new Set(), rank: d.rank, kind: d.kind, scores: d.scores, title: d.title, url: d.url, dofollow: false };
+        e.competitors.add(c.site);
+        if ((d.rank || 0) > (e.rank || 0)) e.rank = d.rank;
+        if (d.dofollow) e.dofollow = true;
+      });
+    });
+    const list = Object.values(by).map(e => ({ domain: e.domain, competitors: [...e.competitors], n: e.competitors.size, rank: e.rank, kind: e.kind, scores: e.scores, title: e.title, url: e.url, dofollow: e.dofollow }))
+      .sort((x, y) => y.n - x.n || (y.rank || 0) - (x.rank || 0));
+    const byKind = {}; list.forEach(e => { byKind[e.kind] = (byKind[e.kind] || 0) + 1; });
+    const kinds = {}; comps.forEach(c => { kinds[c.site] = c.res.kinds; });
+    return { domains: list, byKind, compKinds: kinds, sites: comps.map(c => c.site) };
   }
 
   const disavow = (res, site) => '# Suggested disavow file for ' + site + ' (spam domains only: review before uploading)\n' +
     res.domains.filter(d => d.verdict === 'spam').map(d => 'domain:' + d.domain).sort().join('\n') + '\n';
 
-  g.BLA = { parseCsv, analyse, disavow, host, rootOf };
+  g.BLA = { parseCsv, analyse, gap, disavow, host, rootOf };
   if (typeof module !== 'undefined') module.exports = g.BLA;
 })(typeof window !== 'undefined' ? window : globalThis);

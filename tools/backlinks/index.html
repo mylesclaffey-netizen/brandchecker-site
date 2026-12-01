@@ -158,7 +158,10 @@
     <div id="anBox">
       <div class="field"><label for="anKw">What the business does and where (comma separated)</label><input id="anKw" type="text" placeholder="dentist, dental implants, St. George">
         <p class="hint">Used to spot links from pages that have nothing to do with the business, and to list anchor wording you do not have yet.</p></div>
-      <div class="field"><label for="anComp">A competitor to learn anchors from (optional)</label><input id="anComp" type="text" placeholder="competitor.com"></div>
+      <div class="field"><label for="anPlace">Where it operates (city, region)</label><input id="anPlace" type="text" placeholder="St. George, Utah">
+        <p class="hint">Used for the geographic score: how many links come from pages that name your area.</p></div>
+      <div class="field"><label for="anComp">Competitors (optional, up to 3, comma separated)</label><input id="anComp" type="text" placeholder="competitor1.com, competitor2.com">
+        <p class="hint">Loads each one's first 1,000 links (a few cents each) to find sites that link to them but not to you, and the anchor wording they earn.</p></div>
       <div class="field"><label for="anSrc">Where the links come from</label>
         <select id="anSrc"><option value="1000">Load from Brand Checker: first 1,000 links</option><option value="5000">Load from Brand Checker: first 5,000 links</option><option value="10000">Load from Brand Checker: first 10,000 links</option><option value="csv">Upload a CSV (free)</option></select></div>
       <div class="field" id="anFileBox" style="display:none"><input id="anFile" type="file" accept=".csv,text/csv">
@@ -472,7 +475,7 @@ async function runAnalyse(){
   $('go').disabled = true; $('form').style.display = 'none'; $('results').style.display = 'block';
   $('rTitle').textContent = website || 'Uploaded links'; window.scrollTo(0, 0);
   const status = t => { $('out').innerHTML = '<p class="empty">' + esc(t) + '</p>'; };
-  let rows = [], cost = 0, err = '';
+  let rows = [], cost = 0, err = '', ownTotal = null;
   if (src === 'csv'){
     status('Reading the file…');
     rows = BLA.parseCsv(await $('anFile').files[0].text());
@@ -483,19 +486,27 @@ async function runAnalyse(){
       status('Loading ' + website + '\'s backlinks… ' + rows.length.toLocaleString() + ' so far · about $' + cost.toFixed(2));
       let d; try { d = await lkCall(website, { offset, limit: Math.min(STEP, max - offset) }); } catch (e) { d = { error: 'could not reach the API' }; }
       if (d.error){ err = d.error; break; }
-      cost += d.cost || 0; rows = rows.concat(d.links);
+      cost += d.cost || 0; rows = rows.concat(d.links); ownTotal = d.total;
       if (d.links.length < Math.min(STEP, max - offset) || rows.length >= d.total) break;
     }
     if (!rows.length && !err) err = 'No backlinks found for that site.';
   }
-  let compRows = [];
-  if (!err && comp){
-    status('Loading ' + comp + '\'s anchors…');
-    try { const d = await lkCall(comp, { offset: 0, limit: STEP }); if (!d.error){ compRows = d.links; cost += d.cost || 0; } } catch (e) {}
+  const comps = comp.split(',').map(x => BLA.host(x.trim())).filter(Boolean).slice(0, 3);
+  const places = $('anPlace').value.split(',').map(x => x.trim()).filter(Boolean);
+  const compSets = [];
+  for (const c of comps){
+    if (err) break;
+    status('Loading ' + c + '\'s links…');
+    try { const d = await lkCall(c, { offset: 0, limit: STEP }); if (!d.error){ compSets.push({ site: c, rows: d.links }); cost += d.cost || 0; } else compSets.push({ site: c, rows: [], error: d.error }); } catch (e) { compSets.push({ site: c, rows: [], error: 'could not reach the API' }); }
   }
   $('go').disabled = false;
   if (err){ $('out').innerHTML = '<p class="err">' + esc(err) + '</p>'; return; }
-  AN = BLA.analyse(rows, { site: website, keywords: kws, compLinks: compRows, compSite: comp });
+  const compRows = [].concat(...compSets.map(c => c.rows));
+  AN = BLA.analyse(rows, { site: website, keywords: kws, places, compLinks: compRows, compSites: comps });
+  const good = compSets.filter(c => c.rows.length).map(c => ({ site: c.site, res: BLA.analyse(c.rows, { site: c.site, keywords: kws, places }) }));
+  if (good.length) AN.gap = BLA.gap(AN, good);
+  AN.compErrors = compSets.filter(c => c.error).map(c => c.site + ': ' + c.error);
+  AN.ownTotal = typeof ownTotal === 'number' ? ownTotal : rows.length;
   AN.kwGiven = kws.length > 0; AN.cost = cost; AN.filter = 'flagged'; AN.shown = 200;
   $('rTitle').textContent = AN.site || website || 'Uploaded links';
   document.body.classList.add('wide');
@@ -514,6 +525,13 @@ function anTable(a){
     '<p class="lknote">' + rows.length.toLocaleString() + ' link' + (rows.length === 1 ? '' : 's') + ' in this view' + (shown.length < rows.length ? ' · showing the first ' + shown.length : '') + '</p>' +
     (shown.length < rows.length ? '<div class="lkbar"><button class="lkbtn alt" type="button" data-anmore="1">Show more</button></div>' : '');
 }
+
+function gapTable(a, kind){
+  const rows = a.gap.domains.filter(e => !kind || e.kind === kind), shown = rows.slice(0, a.gapShown || 100);
+  return '<div class="lkwrap"><table class="lk"><tr><th>Site</th><th>Type</th><th>Links to</th><th>Rank</th><th>Follow</th></tr>' + shown.map(e =>
+    '<tr><td>' + (lkLive(e.url) ? '<a href="' + esc(e.url) + '" target="_blank" rel="noopener noreferrer">' + esc(e.domain) + '</a>' : esc(e.domain)) + (e.title ? '<span class="sub">' + esc(e.title) + '</span>' : '') + '</td><td>' + esc(e.kind) + '</td><td>' + e.n + ' of ' + a.gap.sites.length + '<span class="sub">' + e.competitors.map(esc).join(', ') + '</span></td><td>' + (e.rank ?? '—') + '</td><td><span class="tag ' + (e.dofollow ? 'do' : 'no') + '">' + (e.dofollow ? 'dofollow' : 'nofollow') + '</span></td></tr>').join('') + '</table></div>' +
+    '<p class="lknote">' + rows.length.toLocaleString() + ' domains' + (shown.length < rows.length ? ' · showing the first ' + shown.length + ' (the CSV has them all)' : '') + '</p>';
+}
 function renderAnalysis(a){
   const s = a.summary, tot = s.links || 1, pc = n => (n / tot * 100).toFixed(1);
   const names = { brand: 'Brand name', url: 'Web address', generic: '"Click here", "website"…', keyword: 'Your keywords', other: 'Other wording', empty: 'No anchor text' };
@@ -525,6 +543,25 @@ function renderAnalysis(a){
   h.push('<div class="vbar">' + ['spam', 'suspicious', 'review', 'ok'].map(v => '<span class="' + VCOL[v] + '" style="width:' + pc(s[v]) + '%"></span>').join('') + '</div>' +
     '<div class="distlegend">' + ['spam', 'suspicious', 'review', 'ok'].map(v => '<span><span class="dot ' + VCOL[v] + '"></span>' + VNAME[v] + ': ' + s[v] + '</span>').join('') + '</div>');
   a.notes.forEach(n => h.push('<p class="note">' + esc(n) + '</p>'));
+
+  const SC = { geo: 'Geographic', listings: 'Listings', maps: 'Maps', generic: 'Generic directories', niche: 'Niche directories' };
+  h.push('<h3 class="sec">Link-type scores</h3><p class="lknote">Share of your clean referring domains that score 50 or more for each type. Low means a gap worth closing.</p>' +
+    Object.keys(SC).map(k => {
+      const c = a.coverage[k];
+      if (!c) return '<div class="anrow"><span class="nm">' + SC[k] + '</span><span class="pc" style="flex:1;text-align:left;color:var(--muted)">Add where the business operates to score this</span></div>';
+      return '<div class="anrow"><span class="nm">' + SC[k] + '</span><span class="bar"><i style="width:' + c.pct + '%"></i></span><span class="pc">' + c.pct + '%</span></div>' +
+        '<div class="hint" style="margin:-2px 0 4px 158px">' + c.domains + ' domain' + (c.domains === 1 ? '' : 's') + (c.examples.length ? ' · ' + c.examples.map(esc).join(', ') : '') + '</div>';
+    }).join(''));
+  const kn = Object.keys(a.kinds).sort((x, y) => a.kinds[y] - a.kinds[x]);
+  h.push('<h3 class="sec">What kinds of sites link to you</h3><table class="lk"><tr><th>Type</th><th>You</th>' + (a.gap ? a.gap.sites.map(c => '<th>' + esc(c) + '</th>').join('') + '<th>Gap (they have, you don\'t)</th>' : '') + '</tr>' +
+    Array.from(new Set(kn.concat(a.gap ? Object.keys(a.gap.byKind) : []))).filter(k => k !== 'Spam / suspicious').map(k => '<tr><td>' + esc(k) + '</td><td>' + (a.kinds[k] || 0) + '</td>' +
+      (a.gap ? a.gap.sites.map(c => '<td>' + ((a.gap.compKinds[c] || {})[k] || 0) + '</td>').join('') + '<td><b>' + (a.gap.byKind[k] || 0) + '</b></td>' : '') + '</tr>').join('') + '</table>');
+  if (a.gap){
+    if (a.ownTotal > a.summary.links) h.push('<p class="note">Only ' + a.summary.links.toLocaleString() + ' of your ' + a.ownTotal.toLocaleString() + ' links were loaded, so some sites listed below may already link to you. Load more links to tighten this.</p>');
+    (a.compErrors || []).forEach(m => h.push('<p class="note">' + esc(m) + '</p>'));
+    h.push('<h3 class="sec">Competitor link gap</h3><p class="lknote">' + a.gap.domains.length.toLocaleString() + ' domains link to ' + (a.gap.sites.length > 1 ? 'your competitors' : esc(a.gap.sites[0])) + ' but not to you. Spam and suspicious sites are already removed. Sites linking to more of your competitors come first.</p>' +
+      '<div class="lkbar"><select id="gapKind"><option value="">All types</option>' + Object.keys(a.gap.byKind).map(k => '<option>' + esc(k) + '</option>').join('') + '</select><button class="lkbtn alt" type="button" data-andl="gap">Download the gap (CSV)</button></div><div id="gapTable">' + gapTable(a, '') + '</div>');
+  }
 
   h.push('<h3 class="sec">Missed anchor opportunities</h3>');
   if (a.anchors.hasComp){
@@ -556,12 +593,17 @@ $('out').addEventListener('click', e => {
   const t = e.target.closest('[data-andl],[data-anmore]'); if (!t || !AN) return;
   if (t.dataset.anmore){ AN.shown += 200; $('anTable').innerHTML = anTable(AN); return; }
   const site = (AN.site || 'links').replace(/[^a-z0-9.-]/gi, ''), day = new Date().toISOString().slice(0, 10);
+  if (t.dataset.andl === 'gap'){
+    const lines = [['Domain', 'Type', 'Competitors linking', 'How many', 'Domain rank', 'Dofollow', 'Example page', 'Page title'].map(csvCell).join(',')].concat(AN.gap.domains.map(e => [e.domain, e.kind, e.competitors.join('; '), e.n, e.rank, e.dofollow ? 'yes' : 'no', e.url, e.title].map(csvCell).join(',')));
+    return anDownload('link-gap-' + site + '-' + day + '.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+  }
   if (t.dataset.andl === 'disavow') return anDownload('disavow-' + site + '-' + day + '.txt', BLA.disavow(AN, AN.site), 'text/plain;charset=utf-8');
-  const head = ['Linking page', 'Linking domain', 'Page title', 'Links to', 'Anchor text', 'Dofollow', 'Domain rank', 'First seen', 'Last seen', 'Verdict', 'Score', 'Why'];
-  const lines = [head.map(csvCell).join(',')].concat(AN.links.slice().sort((x, y) => y.score - x.score).map(r => [r.url_from, r.domain_from, r.title, r.url_to, r.anchor, r.dofollow ? 'yes' : 'no', r.domain_rank, r.first_seen, r.last_seen, VNAME[r.verdict], r.score, r.reasons.join('; ')].map(csvCell).join(',')));
+  const head = ['Linking page', 'Linking domain', 'Page title', 'Links to', 'Anchor text', 'Dofollow', 'Domain rank', 'First seen', 'Last seen', 'Type', 'Verdict', 'Score', 'Why'];
+  const lines = [head.map(csvCell).join(',')].concat(AN.links.slice().sort((x, y) => y.score - x.score).map(r => [r.url_from, r.domain_from, r.title, r.url_to, r.anchor, r.dofollow ? 'yes' : 'no', r.domain_rank, r.first_seen, r.last_seen, r.kind, VNAME[r.verdict], r.score, r.reasons.join('; ')].map(csvCell).join(',')));
   anDownload('backlink-analysis-' + site + '-' + day + '.csv', '﻿' + lines.join('\r\n'), 'text/csv;charset=utf-8');
 });
-$('out').addEventListener('change', e => { if (e.target.id === 'anFilter' && AN){ AN.filter = e.target.value; AN.shown = 200; $('anTable').innerHTML = anTable(AN); } });
+$('out').addEventListener('change', e => { if (e.target.id === 'gapKind' && AN && AN.gap){ $('gapTable').innerHTML = gapTable(AN, e.target.value); return; }
+  if (e.target.id === 'anFilter' && AN){ AN.filter = e.target.value; AN.shown = 200; $('anTable').innerHTML = anTable(AN); } });
 // Inside the Local Search platform: fill in the selected project's website.
 if (window.bcProject) bcProject.on(function (p) {
   if (p.website) $('website').value = p.website.replace(/^https?:\/\//i, '').replace(/\/$/, '');
