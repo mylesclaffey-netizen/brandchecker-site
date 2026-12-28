@@ -4,7 +4,7 @@
     python3 build-make.py
 
 The two pages share all behaviour — the shell reads its own path to know it is at /make/ and
-passes preset=make to every tool. Only the headline copy below differs."""
+passes preset=make to every tool (which pre-fills nothing). Only the headline copy below differs."""
 import os, re, sys
 
 src = open('index.html', encoding='utf-8').read()
@@ -30,8 +30,7 @@ for old, new in swaps:
 start = src.index('<p class="lede">')
 end = src.index('</p>', start) + 4
 src = (src[:start] +
-       '<p class="lede">Every tool is already filled in for Make: make.com, its competitors Zapier, n8n and '
-       'Workato, and the keyword “workflow automation”. Pick a tool and run it.</p>'
+       '<p class="lede">Search and AI answer reports about Make, and the tools to run your own checks.</p>'
        '\n  <p class="lede" style="margin-top:14px"><strong>How each AI family sees Make, model by model:</strong> <a href="/make/overview/">All on one chart</a> · '
        '<a href="/make/claude/">Claude</a> · <a href="/make/chatgpt/">ChatGPT</a> · <a href="/make/deepseek/">DeepSeek</a> · <a href="/make/perplexity/">Perplexity</a> · <a href="/make/gemini/">Gemini</a> · <a href="/make/state-of-the-llm-union/tracker/">Weekly tracker</a> · <a href="/make/app-pairs/">App-pair map</a> · <a href="/make/zapier-alternatives/">Zapier alternatives</a> · <a href="/make/learning-curve/">Learning curve</a> · <a href="/make/ai-agents/">AI agents</a> · <a href="/make/search-on-off/">Search on / off</a></p>' + src[end:])
 
@@ -49,13 +48,13 @@ while CARD_TITLE in src:
     src = src[:a] + src[b:]
 assert card, 'Optimizely checklist card not found'
 group = (
-    '  <details class="category" name="category-group">\n  <summary>\n    <div>\n'
+    '  <details class="category" name="category-group" data-keep>\n  <summary>\n    <div>\n'
     '      <div class="cattitle">Migration</div>\n'
     '      <p class="catlede">Moving from Optimizely to Webflow — the phase-by-phase checklist, including a phase for building the migration as a Make scenario.</p>\n'
     '    </div>\n    <div class="catmeta"><span class="catcount">1 tool</span><span class="chev">›</span></div>\n  </summary>\n'
     '  <div class="live-grid">\n\n' + card + '\n  </div>\n  </details>\n\n')
 t = src.index('Local search</div>')
-at = src.rindex('<details', 0, t)
+at = max(src.rfind('<details class="category', 0, t), src.rfind('<div class="category"', 0, t))
 at = src.rindex('\n', 0, at) + 1
 src = src[:at] + group + src[at:]
 # the category counts on the groups that lost it

@@ -573,15 +573,15 @@
   </div>
   </details>
 
-  <details class="category" name="category-group">
-  <summary>
+  <div class="category" data-platform="llm-platform" data-platform-name="LLM platform" data-also="docs-ai llm-report">
+  <a class="catlink" href="/tools/llm-platform/">
     <div>
       <div class="cattitle">AI Search Visibility</div>
       <p class="catlede">Whether AI assistants can reach your site, cite it, and get your facts right — a different question from whether Google ranks you.</p>
     </div>
     <div class="catmeta"><span class="catcount">12 tools</span><span class="chev">›</span></div>
-  </summary>
-  <div class="live-grid">
+  </a>
+  <div class="live-grid" hidden>
 
   <div class="live">
     <span class="tag"><i></i>Live</span><span class="usage-tag light">Light Token Usage</span>
@@ -744,17 +744,17 @@
   </div>
 
   </div>
-  </details>
+  </div>
 
-  <details class="category" name="category-group">
-  <summary>
+  <div class="category" data-platform="b2b-platform" data-platform-name="B2B SaaS platform" data-also="b2b-report">
+  <a class="catlink" href="/tools/b2b-platform/">
     <div>
       <div class="cattitle">For B2B SaaS</div>
       <p class="catlede">Checks built for software companies — where buyers ask an AI what your product costs and what it does, before they ever reach your site.</p>
     </div>
     <div class="catmeta"><span class="catcount">16 tools</span><span class="chev">›</span></div>
-  </summary>
-  <div class="live-grid">
+  </a>
+  <div class="live-grid" hidden>
 
   <div class="live">
     <span class="tag"><i></i>Live</span><span class="usage-tag light">Light Token Usage</span>
@@ -965,17 +965,17 @@
   </div>
 
   </div>
-  </details>
+  </div>
 
-  <details class="category" name="category-group">
-  <summary>
+  <div class="category" data-platform="rank-platform" data-platform-name="Rankings platform" data-also="competitor-tracker rank-report">
+  <a class="catlink" href="/tools/rank-platform/">
     <div>
       <div class="cattitle">Where You Rank</div>
       <p class="catlede">Position tracking — one keyword across markets, a full keyword list, or a recurring weekly check with each change flagged.</p>
     </div>
     <div class="catmeta"><span class="catcount">7 tools</span><span class="chev">›</span></div>
-  </summary>
-  <div class="live-grid">
+  </a>
+  <div class="live-grid" hidden>
 
   <div class="live">
     <span class="tag"><i></i>Live</span><span class="usage-tag light">Light Token Usage</span>
@@ -1091,7 +1091,7 @@
   </div>
 
   </div>
-  </details>
+  </div>
 
   <details class="category" name="category-group">
   <summary>
@@ -1250,15 +1250,15 @@
   </div>
   </details>
 
-<details class="category" name="category-group">
-  <summary>
+<div class="category" data-platform="local-platform" data-platform-name="Local Search platform" data-also="page-audit backlinks kpi-monitor">
+  <a class="catlink" href="/tools/local-platform/">
     <div>
       <div class="cattitle">Local search</div>
       <p class="catlede">How you show up on the map, street by street — every client's Business Profile in one workspace, a full local rank grid, a single-pin check from any point, and a link that sends customers straight to your reviews.</p>
     </div>
     <div class="catmeta"><span class="catcount">10 tools</span><span class="chev">›</span></div>
-  </summary>
-  <div class="live-grid">
+  </a>
+  <div class="live-grid" hidden>
 
   <div class="live">
     <span class="tag"><i></i>Live</span><span class="usage-tag light">Light Token Usage</span>
@@ -1378,7 +1378,7 @@
     <p class="note">No access code needed — open to anyone.</p>
   </div>
   </div>
-  </details>
+  </div>
 
   <div class="category" data-platform="tech-platform" data-platform-name="Technical platform">
   <a class="catlink" href="/tools/tech-platform/">
@@ -1744,15 +1744,37 @@
   document.querySelectorAll('.live[data-side="primary"]').forEach(function(card){
     primary[slugFromHref(card.querySelector('a.btn').getAttribute('href'))] = card;
   });
-  // A box marked data-platform is one link to a workspace page: its tools are not listed again in the sidebar.
+  // A box marked data-platform is one link to a workspace page. Its tools (its cards, plus the tabs listed in
+  // data-also) are reached from there, so no group in the sidebar lists them.
   var onPlatform = {};
-  document.querySelectorAll('.category[data-platform] .live a.btn').forEach(function(btn){ onPlatform[slugFromHref(btn.getAttribute('href'))] = true; });
+  var platforms = document.querySelectorAll('.category[data-platform]');
+  platforms.forEach(function(box){
+    box.querySelectorAll('.live a.btn').forEach(function(btn){ onPlatform[slugFromHref(btn.getAttribute('href'))] = true; });
+    (box.dataset.also || '').split(' ').forEach(function(slug){ if (slug) onPlatform[slug] = true; });
+  });
+  if (platforms.length) {
+    var head = document.createElement('div');
+    head.className = 'scat';
+    head.textContent = 'Platforms';
+    sidebar.appendChild(head);
+    platforms.forEach(function(box){
+      var slug = box.dataset.platform;
+      var link = document.createElement('a');
+      link.className = 'sidetool';
+      link.href = '/tools/' + slug + '/';
+      link.dataset.slug = slug;
+      link.innerHTML = '<span class="dot free"></span>' + box.dataset.platformName;
+      link.addEventListener('click', function(e){ e.preventDefault(); openTool(slug); closeSidebarMobile(); });
+      sidebar.appendChild(link);
+    });
+  }
   var lastFrag = document.createDocumentFragment();
   document.querySelectorAll('.category').forEach(function(cat){
+    if (cat.dataset.platform) return;
     var cards = Array.prototype.filter.call(cat.querySelectorAll('.live'), function(card){
       var slug = slugFromHref(card.querySelector('a.btn').getAttribute('href'));
       if (primary[slug] && primary[slug] !== card) return false;
-      if (cat.classList.contains('cat-last') && onPlatform[slug]) return false;
+      if (onPlatform[slug] && !cat.hasAttribute('data-keep')) return false;
       if (seen[slug]) return false;
       seen[slug] = true;
       return true;
@@ -1763,16 +1785,6 @@
     heading.className = 'scat';
     heading.textContent = cat.querySelector('.cattitle').textContent;
     target.appendChild(heading);
-    if (cat.dataset.platform) {
-      var link = document.createElement('a');
-      link.className = 'sidetool';
-      link.href = '/tools/' + cat.dataset.platform + '/';
-      link.dataset.slug = cat.dataset.platform;
-      link.innerHTML = '<span class="dot free"></span>' + cat.dataset.platformName;
-      link.addEventListener('click', function(e){ e.preventDefault(); openTool(cat.dataset.platform); closeSidebarMobile(); });
-      target.appendChild(link);
-      return;
-    }
     cards.forEach(function(card){
       var btn = card.querySelector('a.btn');
       var href = btn.getAttribute('href');

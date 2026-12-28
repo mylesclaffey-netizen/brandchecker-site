@@ -35,7 +35,7 @@ src = (src[:start] +
 
 # Cards from the homepage's AI category, by tool slug.
 cat_start = src.index('<div class="cattitle">AI Search Visibility</div>')
-cat_end = src.index('</details>', cat_start)
+cat_end = re.compile(r'<(?:details|div) class="category[ "]').search(src, cat_start).start()
 cards = {}
 for m in re.finditer(r'  <div class="live">.*?\n  </div>\n', src[cat_start:cat_end], re.S):
     slug = re.search(r'href="/tools/([a-z0-9-]+)/"', m.group(0)).group(1)
@@ -51,7 +51,7 @@ missing = [s for _, _, slugs in GROUPS for s in slugs if s not in cards]
 if missing:
     sys.exit('build-ai.py: not in the homepage AI category: ' + ', '.join(missing))
 # Cards on the homepage's AI category that deliberately stay off /ai/.
-NOT_ON_AI = {'page-audit'}
+NOT_ON_AI = {'page-audit', 'llm-platform'}
 left = set(cards) - {s for _, _, slugs in GROUPS for s in slugs} - NOT_ON_AI
 if left:
     sys.exit('build-ai.py: AI category has cards not placed in a group here: ' + ', '.join(sorted(left)))
