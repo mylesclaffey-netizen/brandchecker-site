@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="index, follow">
-<script src="/assets/visitor.js"></script><script src="/assets/projects.js" defer></script>
+<script src="/assets/visitor.js"></script><script src="/assets/project-context.js"></script><script src="/assets/projects.js" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Menu title and H1 check</title>
 <link rel="canonical" href="https://brandchecker.eu/tools/menu-check/">
@@ -109,7 +109,7 @@
     <h1>Menu title and H1 check</h1>
     <p class="lede">Reads your site's main menu, then checks every page it links to. Does each page's title say the same thing as its H1? Does the menu label match what the page says? Do any pages share a title, H1 or description? The menu holds the pages that matter most, so a mismatch there costs the most.</p>
 
-    <div id="urlBox" class="field"><label for="url">Your website</label><input id="url" type="text" placeholder="https://yoursite.com" value="https://"></div>
+    <div id="urlBox" class="field"><label for="url">Your website</label><input id="url" data-project-fill="url" type="text" placeholder="https://yoursite.com" value="https://"></div>
     <div id="pasteBox" class="field" hidden>
       <p class="hint" id="pasteMsg"></p>
       <label for="urls">Menu page addresses, one per line (up to 40)</label>

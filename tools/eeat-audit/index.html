@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="index, follow">
-<script src="/assets/visitor.js"></script><script src="/assets/projects.js" defer></script>
+<script src="/assets/visitor.js"></script><script src="/assets/project-context.js"></script><script src="/assets/projects.js" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>E-E-A-T signals</title>
 <link rel="canonical" href="https://brandchecker.eu/tools/eeat-audit/">
@@ -100,7 +100,7 @@
     <h1>E-E-A-T signals</h1>
     <p class="lede">Checks a page for the concrete, individually-checkable signals Google's Quality Rater Guidelines point at — author, freshness, substance, citations, HTTPS, and About/Contact pages. A checklist, not a made-up score.</p>
 
-    <div class="field"><label for="url">Page URL</label><input id="url" type="text" placeholder="https://yoursite.com/blog-post" value="https://"></div>
+    <div class="field"><label for="url">Page URL</label><input id="url" data-project-fill="url" type="text" placeholder="https://yoursite.com/blog-post" value="https://"></div>
     <button class="submit" id="go" type="button">Check signals</button>
     <p class="after">Reads the page directly — nothing is crawled beyond this one URL (and its homepage, for the About/Contact check), nothing changed on your site.</p>
 

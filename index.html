@@ -47,7 +47,7 @@
      category it meets first in source order) still lands them under
      their more specific category instead of all piling into this one. */
   .cat-last{order:99;grid-column:1 / -1}
-  .category summary{list-style:none;cursor:pointer;padding:26px 28px;display:flex;
+  .category summary,.category .catlink{color:inherit;text-decoration:none;list-style:none;cursor:pointer;padding:26px 28px;display:flex;
       justify-content:space-between;align-items:flex-start;gap:18px}
   .category summary::-webkit-details-marker{display:none}
   .category .cattitle{font-family:'Archivo',sans-serif;font-size:31px;font-weight:900;
@@ -60,6 +60,7 @@
   .category:hover .chev{color:var(--you)}
   .category[open] .chev{transform:rotate(90deg);color:var(--you)}
 
+  .live-grid[hidden]{display:none}
   .live-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:28px;
       border-top:3px solid var(--ink);background:var(--shade)}
   @media(max-width:760px){.live-grid{grid-template-columns:1fr}}
@@ -1379,15 +1380,15 @@
   </div>
   </details>
 
-  <details class="category" name="category-group">
-  <summary>
+  <div class="category" data-platform="tech-platform" data-platform-name="Technical platform">
+  <a class="catlink" href="/tools/tech-platform/">
     <div>
       <div class="cattitle">Technical &amp; Migration</div>
       <p class="catlede">Redirects, canonicalization, structured data, content fundamentals and site speed — the things that break silently and cost rankings before anyone notices.</p>
     </div>
     <div class="catmeta"><span class="catcount">16 tools</span><span class="chev">›</span></div>
-  </summary>
-  <div class="live-grid">
+  </a>
+  <div class="live-grid" hidden>
 
   <div class="live">
     <span class="tag"><i></i>Live</span><span class="usage-tag free">Free Token Usage</span>
@@ -1602,7 +1603,7 @@
   </div>
 
   </div>
-  </details>
+  </div>
 
   <details class="category" name="category-group">
   <summary>
@@ -1743,11 +1744,15 @@
   document.querySelectorAll('.live[data-side="primary"]').forEach(function(card){
     primary[slugFromHref(card.querySelector('a.btn').getAttribute('href'))] = card;
   });
+  // A box marked data-platform is one link to a workspace page: its tools are not listed again in the sidebar.
+  var onPlatform = {};
+  document.querySelectorAll('.category[data-platform] .live a.btn').forEach(function(btn){ onPlatform[slugFromHref(btn.getAttribute('href'))] = true; });
   var lastFrag = document.createDocumentFragment();
   document.querySelectorAll('.category').forEach(function(cat){
     var cards = Array.prototype.filter.call(cat.querySelectorAll('.live'), function(card){
       var slug = slugFromHref(card.querySelector('a.btn').getAttribute('href'));
       if (primary[slug] && primary[slug] !== card) return false;
+      if (cat.classList.contains('cat-last') && onPlatform[slug]) return false;
       if (seen[slug]) return false;
       seen[slug] = true;
       return true;
@@ -1758,6 +1763,16 @@
     heading.className = 'scat';
     heading.textContent = cat.querySelector('.cattitle').textContent;
     target.appendChild(heading);
+    if (cat.dataset.platform) {
+      var link = document.createElement('a');
+      link.className = 'sidetool';
+      link.href = '/tools/' + cat.dataset.platform + '/';
+      link.dataset.slug = cat.dataset.platform;
+      link.innerHTML = '<span class="dot free"></span>' + cat.dataset.platformName;
+      link.addEventListener('click', function(e){ e.preventDefault(); openTool(cat.dataset.platform); closeSidebarMobile(); });
+      target.appendChild(link);
+      return;
+    }
     cards.forEach(function(card){
       var btn = card.querySelector('a.btn');
       var href = btn.getAttribute('href');
@@ -1841,6 +1856,10 @@
       if (d && typeof d.balance === 'number') document.getElementById('headCredits').textContent = Math.round(d.balance).toLocaleString('en') + ' credits';
     }).catch(function(){ /* keep the plain label */ });
   }
+
+  homeView.querySelectorAll('.catlink').forEach(function(a){
+    a.addEventListener('click', function(e){ e.preventDefault(); openTool(a.closest('.category').dataset.platform); });
+  });
 
   // Every "Open the tool" card button opens in-app instead of navigating away
   homeView.querySelectorAll('a.btn').forEach(function(btn){

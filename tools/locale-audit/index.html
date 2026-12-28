@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="index, follow">
-<script src="/assets/visitor.js"></script><script src="/assets/projects.js" defer></script>
+<script src="/assets/visitor.js"></script><script src="/assets/project-context.js"></script><script src="/assets/projects.js" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Locale-adaptive content check</title>
 <link rel="canonical" href="https://brandchecker.eu/tools/locale-audit/">
@@ -105,7 +105,7 @@
     <h1>Locale-adaptive content check</h1>
     <p class="lede">Fetches a page with different Accept-Language headers and checks for a specific Google-named anti-pattern: auto-redirecting or silently swapping content by perceived language instead of offering distinct, crawlable URLs.</p>
 
-    <div class="field"><label for="url">Page URL</label><input id="url" type="text" placeholder="https://yoursite.com/page" value="https://"></div>
+    <div class="field"><label for="url">Page URL</label><input id="url" data-project-fill="url" type="text" placeholder="https://yoursite.com/page" value="https://"></div>
     <button class="submit" id="go" type="button">Check</button>
     <p class="after">Reads the page 4 times (English baseline + French, German, Japanese) — nothing changed on your site.</p>
 

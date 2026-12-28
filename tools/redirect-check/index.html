@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="index, follow">
-<script src="/assets/visitor.js"></script><script src="/assets/projects.js" defer></script>
+<script src="/assets/visitor.js"></script><script src="/assets/project-context.js"></script><script src="/assets/projects.js" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Redirect map validator</title>
 <link rel="canonical" href="https://brandchecker.eu/tools/redirect-check/">
@@ -115,7 +115,7 @@
     <h1>Redirect map validator</h1>
     <p class="lede">For a site migration: does each old URL actually redirect — and land on the right new page, not just anywhere that returns 200? Catches the single most common, costly migration mistake: everything quietly redirecting to the homepage instead of its real equivalent.</p>
 
-    <div class="field"><label for="website">Website</label><input id="website" type="text" placeholder="yoursite.com"></div>
+    <div class="field"><label for="website">Website</label><input id="website" data-project-fill="host" type="text" placeholder="yoursite.com"></div>
     <div class="field">
       <label for="urls">Old URLs — one per line, up to 500</label>
       <textarea id="urls" placeholder="/old-page&#10;/old-page-2, /new-page-2&#10;/blog/old-post, /articles/new-post"></textarea>

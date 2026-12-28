@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="index, follow">
-<script src="/assets/visitor.js"></script><script src="/assets/projects.js" defer></script>
+<script src="/assets/visitor.js"></script><script src="/assets/project-context.js"></script><script src="/assets/projects.js" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Redirect tracer</title>
 <link rel="canonical" href="https://brandchecker.eu/tools/redirect-tracer/">
@@ -129,8 +129,8 @@
       <button class="mode" id="modeDomain" type="button" aria-pressed="false">Homepage variants</button>
     </div>
 
-    <div class="field" id="fieldUrl"><label for="url">URL</label><input id="url" type="text" placeholder="bit.ly/example or yoursite.com/old-page"></div>
-    <div class="field" id="fieldDomain" style="display:none"><label for="domain">Domain</label><input id="domain" type="text" placeholder="example.com"></div>
+    <div class="field" id="fieldUrl"><label for="url">URL</label><input id="url" data-project-fill="url" type="text" placeholder="bit.ly/example or yoursite.com/old-page"></div>
+    <div class="field" id="fieldDomain" style="display:none"><label for="domain">Domain</label><input id="domain" data-project-fill="host" type="text" placeholder="example.com"></div>
 
     <button class="submit" id="go" type="button">Trace redirect</button>
     <p class="after" id="afterText">One live check, no login required. For checking many URLs at once during a site migration, see the <a href="/tools/redirect-check/" style="color:var(--you)">Redirect map validator</a> instead.</p>

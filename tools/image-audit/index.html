@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="index, follow">
-<script src="/assets/visitor.js"></script><script src="/assets/projects.js" defer></script>
+<script src="/assets/visitor.js"></script><script src="/assets/project-context.js"></script><script src="/assets/projects.js" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Image optimization audit</title>
 <link rel="canonical" href="https://brandchecker.eu/tools/image-audit/">
@@ -107,7 +107,7 @@
     <h1>Image optimization audit</h1>
     <p class="lede">Checks every image on a page for missing alt text, layout-shift risk, lazy-loading, legacy formats, and — the live-verification pass — broken or oversized images.</p>
 
-    <div class="field"><label for="url">Page URL</label><input id="url" type="text" placeholder="https://yoursite.com/product-page" value="https://"></div>
+    <div class="field"><label for="url">Page URL</label><input id="url" data-project-fill="url" type="text" placeholder="https://yoursite.com/product-page" value="https://"></div>
     <button class="submit" id="go" type="button">Audit images</button>
     <p class="after">Reads the page directly — nothing is crawled beyond this one URL, nothing changed on your site.</p>
 

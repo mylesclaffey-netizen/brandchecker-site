@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="index, follow">
-<script src="/assets/visitor.js"></script><script src="/assets/projects.js" defer></script>
+<script src="/assets/visitor.js"></script><script src="/assets/project-context.js"></script><script src="/assets/projects.js" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>User-agent comparison</title>
 <link rel="canonical" href="https://brandchecker.eu/tools/ua-compare/">
@@ -116,7 +116,7 @@
     </div>
     <p class="modenote" id="modenote">Compares Googlebot against an identical browser with the Googlebot signature stripped — isolates whether the site treats Googlebot differently, not an unrelated browser difference.</p>
 
-    <div class="field"><label for="url">Page URL</label><input id="url" type="text" placeholder="https://yoursite.com/page" value="https://"></div>
+    <div class="field"><label for="url">Page URL</label><input id="url" data-project-fill="url" type="text" placeholder="https://yoursite.com/page" value="https://"></div>
     <button class="submit" id="go" type="button">Compare</button>
     <p class="after">Reads the page twice, once per user agent — nothing changed on your site.</p>
 

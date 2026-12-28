@@ -10,6 +10,18 @@
     get: function () { return current; },
     on: function (fn) { subs.push(fn); if (current) { try { fn(current); } catch (e) { /* a tool's own bug must not stop the others */ } } }
   };
+  // Inputs marked data-project-fill="url" or "host" take the project's website. Anything the person typed is left alone.
+  function fill(p) {
+    var site = String(p.website || '').trim().replace(/^https?:\/\//i, '');
+    if (!site) return;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-project-fill]'), function (el) {
+      var now = el.value.trim();
+      if (now && now !== 'https://' && now !== el.getAttribute('data-filled')) return;
+      el.value = el.getAttribute('data-project-fill') === 'host' ? site.replace(/\/.*$/, '') : 'https://' + site.replace(/\/$/, '');
+      el.setAttribute('data-filled', el.value);
+    });
+  }
+  document.addEventListener('DOMContentLoaded', function () { window.bcProject.on(fill); });
   window.addEventListener('message', function (e) {
     var d = e.data;
     if (e.origin !== location.origin || !d || d.type !== 'bc-project') return;

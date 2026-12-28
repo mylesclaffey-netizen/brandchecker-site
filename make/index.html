@@ -46,7 +46,7 @@
      category it meets first in source order) still lands them under
      their more specific category instead of all piling into this one. */
   .cat-last{order:99;grid-column:1 / -1}
-  .category summary{list-style:none;cursor:pointer;padding:26px 28px;display:flex;
+  .category summary,.category .catlink{color:inherit;text-decoration:none;list-style:none;cursor:pointer;padding:26px 28px;display:flex;
       justify-content:space-between;align-items:flex-start;gap:18px}
   .category summary::-webkit-details-marker{display:none}
   .category .cattitle{font-family:'Archivo',sans-serif;font-size:31px;font-weight:900;
@@ -59,6 +59,7 @@
   .category:hover .chev{color:var(--you)}
   .category[open] .chev{transform:rotate(90deg);color:var(--you)}
 
+  .live-grid[hidden]{display:none}
   .live-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:28px;
       border-top:3px solid var(--ink);background:var(--shade)}
   @media(max-width:760px){.live-grid{grid-template-columns:1fr}}
@@ -171,7 +172,7 @@
     <div>
       <div class="cattitle">Free To Use Tools</div>
     </div>
-    <div class="catmeta"><span class="catcount">26 tools</span><span class="chev">›</span></div>
+    <div class="catmeta"><span class="catcount">27 tools</span><span class="chev">›</span></div>
   </summary>
   <div class="live-grid">
 
@@ -454,6 +455,19 @@
   </div>
 
   <div class="live">
+    <span class="tag"><i></i>New</span><span class="usage-tag free">Free Token Usage</span>
+    <h3>Menu title and H1 check</h3>
+    <p>Reads your site's main menu, then checks every page it links to: does the title say the same thing as the H1, does the menu label match the page, and do any pages share a title, H1 or description.</p>
+    <ul>
+      <li>Finds the menu itself from your homepage; paste the addresses if it is drawn by JavaScript</li>
+      <li>Title and H1 marked as agreeing, partly agreeing or differing, with the brand name set aside</li>
+      <li>Also flags noindex, wrong canonicals, redirects, 404s and missing or over-long tags</li>
+    </ul>
+    <a class="btn" href="/tools/menu-check/">Open the tool</a>
+    <p class="note">No access code needed — open to anyone.</p>
+  </div>
+
+  <div class="live">
     <span class="tag"><i></i>Live</span><span class="usage-tag free">Free Token Usage</span>
     <h3>E-E-A-T signals</h3>
     <p>Checks a page for the concrete, individually-checkable signals Google's Quality Rater Guidelines point at — author, freshness, substance, citations, HTTPS, and About/Contact pages. A checklist, not a made-up score.</p>
@@ -553,9 +567,22 @@
       <div class="cattitle">AI Search Visibility</div>
       <p class="catlede">Whether AI assistants can reach your site, cite it, and get your facts right — a different question from whether Google ranks you.</p>
     </div>
-    <div class="catmeta"><span class="catcount">11 tools</span><span class="chev">›</span></div>
+    <div class="catmeta"><span class="catcount">12 tools</span><span class="chev">›</span></div>
   </summary>
   <div class="live-grid">
+
+  <div class="live">
+    <span class="tag"><i></i>Live</span><span class="usage-tag light">Light Token Usage</span>
+    <h3>LLM platform</h3>
+    <p>Every AI visibility tool on one page, all working on the project you pick: brand mentions, sentiment, the model time machine, search on or off, crawler access, llms.txt and the RAG chunker, started from the project's brand and website.</p>
+    <ul>
+      <li>Pick a project once at the top; every tool starts filled in for it</li>
+      <li>A client report that pulls your saved AI results together, and a weekly watch that emails you when AI crawler access or docs readiness changes</li>
+      <li>Switch between tools without losing what you typed in each</li>
+    </ul>
+    <a class="btn" href="/tools/llm-platform/">Open the platform</a>
+    <p class="note">No access code needed — open to anyone.</p>
+  </div>
 
   <div class="live">
     <span class="tag"><i></i>Live</span><span class="usage-tag free">Free Token Usage</span>
@@ -713,9 +740,22 @@
       <div class="cattitle">For B2B SaaS</div>
       <p class="catlede">Checks built for software companies — where buyers ask an AI what your product costs and what it does, before they ever reach your site.</p>
     </div>
-    <div class="catmeta"><span class="catcount">15 tools</span><span class="chev">›</span></div>
+    <div class="catmeta"><span class="catcount">16 tools</span><span class="chev">›</span></div>
   </summary>
   <div class="live-grid">
+
+  <div class="live">
+    <span class="tag"><i></i>Live</span><span class="usage-tag light">Light Token Usage</span>
+    <h3>B2B SaaS platform</h3>
+    <p>Every B2B software tool on one page, all working on the company you pick: what AI says about your pricing and integrations, review sites, key pages, trust pages, docs and price visibility, started from the company's name and website.</p>
+    <ul>
+      <li>Pick a company once at the top; every tool starts filled in for it</li>
+      <li>A client report that pulls your saved results together, and a weekly watch that emails you when something changes</li>
+      <li>Switch between tools without losing what you typed in each</li>
+    </ul>
+    <a class="btn" href="/tools/b2b-platform/">Open the platform</a>
+    <p class="note">No access code needed — open to anyone.</p>
+  </div>
 
   <div class="live">
     <span class="tag"><i></i>Live</span><span class="usage-tag light">Light Token Usage</span>
@@ -924,6 +964,19 @@
     <div class="catmeta"><span class="catcount">7 tools</span><span class="chev">›</span></div>
   </summary>
   <div class="live-grid">
+
+  <div class="live">
+    <span class="tag"><i></i>Live</span><span class="usage-tag light">Light Token Usage</span>
+    <h3>Rankings platform</h3>
+    <p>Every ranking tool on one page, all working on the project you pick: the rank check, rank snapshot, weekly scheduler, cluster and competitor trackers, KPI Monitor, GSC Suite and the search market size, started from the project's website and main keyword.</p>
+    <ul>
+      <li>Pick a project once at the top; the ranking tools start filled in for it</li>
+      <li>A client report that pulls your saved rank results together, including what moved since the last weekly check</li>
+      <li>Switch between tools without losing what you typed in each</li>
+    </ul>
+    <a class="btn" href="/tools/rank-platform/">Open the platform</a>
+    <p class="note">No access code needed — open to anyone.</p>
+  </div>
 
   <div class="live">
     <span class="tag"><i></i>New</span><span class="usage-tag heavy">Heavy Token Usage</span>
@@ -1217,9 +1270,48 @@
       <div class="cattitle">Local search</div>
       <p class="catlede">How you show up on the map, street by street — every client's Business Profile in one workspace, a full local rank grid, a single-pin check from any point, and a link that sends customers straight to your reviews.</p>
     </div>
-    <div class="catmeta"><span class="catcount">4 tools</span><span class="chev">›</span></div>
+    <div class="catmeta"><span class="catcount">10 tools</span><span class="chev">›</span></div>
   </summary>
   <div class="live-grid">
+
+  <div class="live">
+    <span class="tag"><i></i>Live</span><span class="usage-tag light">Light Token Usage</span>
+    <h3>Local Search platform</h3>
+    <p>Every local tool on one page, all working on the project you pick: Business Profiles, the local rank grid, the map pin check, the review link and both local schema generators, started from the project's business, city and search.</p>
+    <ul>
+      <li>Pick a project once at the top; every tool starts filled in for it</li>
+      <li>Switch between tools without losing what you typed in each</li>
+      <li>Pages you save go to the same project</li>
+    </ul>
+    <a class="btn" href="/tools/local-platform/">Open the platform</a>
+    <p class="note">No access code needed — open to anyone.</p>
+  </div>
+
+  <div class="live">
+    <span class="tag"><i></i>Live</span><span class="usage-tag light">Light Token Usage</span>
+    <h3>Directory listings</h3>
+    <p>Which directories each location of a client is on, whether the name, address and phone there are right, and what to fix: an overview of every client, a work list for your team, competitor gaps, and a private page where a clinic can update its own details.</p>
+    <ul>
+      <li>Checks every directory in your own list for every location, and flags a listing that still shows an old phone or address</li>
+      <li>A review queue: a clinic's changes to its name, address or phone wait for your approval before the record changes</li>
+      <li>Scheduled re-checks that email you only when something changed</li>
+    </ul>
+    <a class="btn" href="/tools/directories/">Open the tool</a>
+    <p class="note">Needs an access code, to keep your clients' lists.</p>
+  </div>
+
+  <div class="live">
+    <span class="tag"><i></i>Live</span><span class="usage-tag light">Light Token Usage</span>
+    <h3>Client report</h3>
+    <p>One report per client project: the rank grid, Business Profile checks, reviews, website match and the changes made, with a plain-English summary and what to fix first. Share it as a link or save it as a PDF with your agency's name on it.</p>
+    <ul>
+      <li>Built from results you have already run, so it costs nothing</li>
+      <li>Shows how a rank grid changed since the previous scan</li>
+      <li>Your notes, your agency name and logo, and a read-only link for the client</li>
+    </ul>
+    <a class="btn" href="/tools/local-report/">Open the tool</a>
+    <p class="note">Needs an access code, to find your saved results.</p>
+  </div>
 
   <div class="live">
     <span class="tag"><i></i>Live</span><span class="usage-tag light">Light Token Usage</span>
@@ -1241,7 +1333,7 @@
     <ul>
       <li>Map-pack position at every point in a 5×5 or 7×7 grid</li>
       <li>Average position and coverage across the whole area, not just one spot</li>
-      <li>Prague, Dublin, Hamburg or Belfast — more cities as they're requested</li>
+      <li>Prague, Dublin, Hamburg, Belfast, Los Angeles or Salt Lake City — more cities as they're requested</li>
     </ul>
     <a class="btn" href="/tools/grid-check/">Open the tool</a>
     <p class="note">No access code needed — open to anyone.</p>
@@ -1260,7 +1352,7 @@
     <p class="note">No access code needed — open to anyone.</p>
   </div>
 
-  <div class="live">
+  <div class="live" data-side="primary">
     <span class="tag"><i></i>Live</span><span class="usage-tag free">Free Token Usage</span>
     <h3>Google review link generator</h3>
     <p>A direct link that takes customers straight to the "leave a review" box on your Google Business Profile — one click, no searching. Good for receipts, email signatures, and QR codes.</p>
@@ -1273,18 +1365,44 @@
     <p class="note">No access code needed — open to anyone.</p>
   </div>
 
+
+  <div class="live" data-side="primary">
+    <span class="tag"><i></i>Live</span><span class="usage-tag free">Free Token Usage</span>
+    <h3>Local business schema generator</h3>
+    <p>LocalBusiness structured data for any of schema.org's 150 local business types, checked live against Google's rules: the markup local search runs on, from opening hours to service area.</p>
+    <ul>
+      <li>Opening, holiday and past-midnight hours; map position from a Google Maps link; service area by place or radius</li>
+      <li>Services, profiles, languages, payment, booking links, brand and departments, plus every other property the type allows</li>
+      <li>Many locations at once: paste a spreadsheet, get one linked block per location page</li>
+    </ul>
+    <a class="btn" href="/tools/local-schema/">Open the tool</a>
+    <p class="note">No access code needed — open to anyone.</p>
+  </div>
+
+  <div class="live" data-side="primary">
+    <span class="tag"><i></i>Live</span><span class="usage-tag free">Free Token Usage</span>
+    <h3>Practitioner schema generator</h3>
+    <p>Profile markup for doctors, dentists, therapists and other professionals at a clinic or practice, so search engines and AI assistants can tell exactly who they are. Checked live against schema.org and Google's profile page rules.</p>
+    <ul>
+      <li>Person and ProfilePage, linked to the clinic's own markup from the local business schema generator</li>
+      <li>Qualifications, register numbers, education, memberships, languages and specialties</li>
+      <li>A "medically reviewed by" snippet for health articles, and one block per profile page for the whole team from a spreadsheet</li>
+    </ul>
+    <a class="btn" href="/tools/practitioner-schema/">Open the tool</a>
+    <p class="note">No access code needed — open to anyone.</p>
+  </div>
   </div>
   </details>
 
-  <details class="category" name="category-group">
-  <summary>
+  <div class="category" data-platform="tech-platform" data-platform-name="Technical platform">
+  <a class="catlink" href="/tools/tech-platform/">
     <div>
       <div class="cattitle">Technical &amp; Migration</div>
       <p class="catlede">Redirects, canonicalization, structured data, content fundamentals and site speed — the things that break silently and cost rankings before anyone notices.</p>
     </div>
-    <div class="catmeta"><span class="catcount">14 tools</span><span class="chev">›</span></div>
-  </summary>
-  <div class="live-grid">
+    <div class="catmeta"><span class="catcount">15 tools</span><span class="chev">›</span></div>
+  </a>
+  <div class="live-grid" hidden>
 
   <div class="live">
     <span class="tag"><i></i>Live</span><span class="usage-tag free">Free Token Usage</span>
@@ -1396,6 +1514,19 @@
   </div>
 
   <div class="live">
+    <span class="tag"><i></i>New</span><span class="usage-tag free">Free Token Usage</span>
+    <h3>Menu title and H1 check</h3>
+    <p>Reads your site's main menu, then checks every page it links to: does the title say the same thing as the H1, does the menu label match the page, and do any pages share a title, H1 or description.</p>
+    <ul>
+      <li>Finds the menu itself from your homepage; paste the addresses if it is drawn by JavaScript</li>
+      <li>Title and H1 marked as agreeing, partly agreeing or differing, with the brand name set aside</li>
+      <li>Also flags noindex, wrong canonicals, redirects, 404s and missing or over-long tags</li>
+    </ul>
+    <a class="btn" href="/tools/menu-check/">Open the tool</a>
+    <p class="note">No access code needed — open to anyone.</p>
+  </div>
+
+  <div class="live">
     <span class="tag"><i></i>Live</span><span class="usage-tag free">Free Token Usage</span>
     <h3>E-E-A-T signals</h3>
     <p>Checks a page for the concrete, individually-checkable signals Google's Quality Rater Guidelines point at — author, freshness, substance, citations, HTTPS, and About/Contact pages. A checklist, not a made-up score.</p>
@@ -1474,7 +1605,7 @@
   </div>
 
   </div>
-  </details>
+  </div>
 
   <details class="category" name="category-group">
   <summary>
@@ -1610,10 +1741,20 @@
   // where it visually sits in the card grid — without changing which
   // category "wins" a given tool.
   var seen = {};
+  // A card marked data-side="primary" is where its tool sits in the sidebar, whatever category lists it first.
+  var primary = {};
+  document.querySelectorAll('.live[data-side="primary"]').forEach(function(card){
+    primary[slugFromHref(card.querySelector('a.btn').getAttribute('href'))] = card;
+  });
+  // A box marked data-platform is one link to a workspace page: its tools are not listed again in the sidebar.
+  var onPlatform = {};
+  document.querySelectorAll('.category[data-platform] .live a.btn').forEach(function(btn){ onPlatform[slugFromHref(btn.getAttribute('href'))] = true; });
   var lastFrag = document.createDocumentFragment();
   document.querySelectorAll('.category').forEach(function(cat){
     var cards = Array.prototype.filter.call(cat.querySelectorAll('.live'), function(card){
       var slug = slugFromHref(card.querySelector('a.btn').getAttribute('href'));
+      if (primary[slug] && primary[slug] !== card) return false;
+      if (cat.classList.contains('cat-last') && onPlatform[slug]) return false;
       if (seen[slug]) return false;
       seen[slug] = true;
       return true;
@@ -1624,6 +1765,16 @@
     heading.className = 'scat';
     heading.textContent = cat.querySelector('.cattitle').textContent;
     target.appendChild(heading);
+    if (cat.dataset.platform) {
+      var link = document.createElement('a');
+      link.className = 'sidetool';
+      link.href = '/tools/' + cat.dataset.platform + '/';
+      link.dataset.slug = cat.dataset.platform;
+      link.innerHTML = '<span class="dot free"></span>' + cat.dataset.platformName;
+      link.addEventListener('click', function(e){ e.preventDefault(); openTool(cat.dataset.platform); closeSidebarMobile(); });
+      target.appendChild(link);
+      return;
+    }
     cards.forEach(function(card){
       var btn = card.querySelector('a.btn');
       var href = btn.getAttribute('href');
@@ -1649,7 +1800,55 @@
   historyEntry.addEventListener('click', function(e){ e.preventDefault(); openTool('history'); closeSidebarMobile(); });
   sidebar.insertBefore(historyEntry, sidebar.firstChild);
 
+  var projectsEntry = document.createElement('a');
+  projectsEntry.className = 'sidetool';
+  projectsEntry.href = '/tools/projects/';
+  projectsEntry.dataset.slug = 'projects';
+  projectsEntry.innerHTML = '<span class="dot free"></span>My projects';
+  projectsEntry.addEventListener('click', function(e){ e.preventDefault(); openTool('projects'); closeSidebarMobile(); });
+  sidebar.insertBefore(projectsEntry, historyEntry.nextSibling);
+
   document.querySelector('.headHistory').addEventListener('click', function(e){ e.preventDefault(); openTool('history'); });
+
+  // Custom tools: private tools that only the owner's key opens. The Worker says whether this key may see them and which
+  // ones there are; for any other key nothing is added and nothing about them is in this page.
+  if (CODE) {
+    fetch('https://mc2seo-tools-api.mylesclaffey.workers.dev/api/custom-tools/check', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: CODE })
+    }).then(function(r){ return r.json(); }).then(function(d){
+      if (!d || !d.allowed || !d.tools || !d.tools.length) return;
+      var esc = function(t){ return String(t).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+      var heading = document.createElement('div');
+      heading.className = 'scat';
+      heading.textContent = 'Custom tools';
+      sidebar.appendChild(heading);
+      var cards = '';
+      d.tools.forEach(function(t){
+        var a = document.createElement('a');
+        a.className = 'sidetool';
+        a.href = '/tools/' + t.slug + '/';
+        a.dataset.slug = t.slug;
+        a.innerHTML = '<span class="dot light"></span>' + esc(t.title);
+        a.addEventListener('click', function(e){ e.preventDefault(); openTool(t.slug); closeSidebarMobile(); });
+        sidebar.appendChild(a);
+        cards += '<div class="live"><span class="tag"><i></i>Private</span><h3>' + esc(t.title) + '</h3><p>' + esc(t.blurb) + '</p>' +
+          '<a class="btn" href="/tools/' + t.slug + '/" data-custom="' + esc(t.slug) + '">Open the tool</a><p class="note">Only your key opens this.</p></div>';
+      });
+      var menu = document.querySelector('.category-menu');
+      if (menu) {
+        var det = document.createElement('details');
+        det.className = 'category';
+        det.setAttribute('name', 'category-group');
+        det.innerHTML = '<summary><div><div class="cattitle">Custom tools</div><p class="catlede">Private tools, only visible with your key.</p></div>' +
+          '<div class="catmeta"><span class="catcount">' + d.tools.length + (d.tools.length === 1 ? ' tool' : ' tools') + '</span><span class="chev">›</span></div></summary>' +
+          '<div class="live-grid">' + cards + '</div>';
+        menu.appendChild(det);
+        det.querySelectorAll('a.btn').forEach(function(btn){
+          btn.addEventListener('click', function(e){ e.preventDefault(); openTool(btn.dataset.custom); });
+        });
+      }
+    }).catch(function(){ /* no tab */ });
+  }
 
   // Signed in to a credit account (assets/visitor.js): show the balance in the header's Credits link.
   if (window.BC_ACCOUNT) {
@@ -1659,6 +1858,10 @@
       if (d && typeof d.balance === 'number') document.getElementById('headCredits').textContent = Math.round(d.balance).toLocaleString('en') + ' credits';
     }).catch(function(){ /* keep the plain label */ });
   }
+
+  homeView.querySelectorAll('.catlink').forEach(function(a){
+    a.addEventListener('click', function(e){ e.preventDefault(); openTool(a.closest('.category').dataset.platform); });
+  });
 
   // Every "Open the tool" card button opens in-app instead of navigating away
   homeView.querySelectorAll('a.btn').forEach(function(btn){

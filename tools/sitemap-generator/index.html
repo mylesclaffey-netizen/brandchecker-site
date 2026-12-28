@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="index, follow">
-<script src="/assets/visitor.js"></script><script src="/assets/projects.js" defer></script>
+<script src="/assets/visitor.js"></script><script src="/assets/project-context.js"></script><script src="/assets/projects.js" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sitemap generator</title>
 <link rel="canonical" href="https://brandchecker.eu/tools/sitemap-generator/">
@@ -108,7 +108,7 @@
     <h1>Sitemap generator</h1>
     <p class="lede">Crawls your site starting from the URL below and builds a real sitemap.xml from what it finds — for sites that don't have one, or whose existing one is stale or broken.</p>
 
-    <div class="field"><label for="url">Website</label><input id="url" type="text" placeholder="yoursite.com" value="https://"></div>
+    <div class="field"><label for="url">Website</label><input id="url" data-project-fill="url" type="text" placeholder="yoursite.com" value="https://"></div>
     <button class="submit" id="go" type="button">Generate sitemap</button>
     <p class="after">Follows same-site links up to 800 pages, honors robots.txt — nothing changed on your site.</p>
 

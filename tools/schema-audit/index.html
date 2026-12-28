@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="index, follow">
-<script src="/assets/visitor.js"></script><script src="/assets/projects.js" defer></script>
+<script src="/assets/visitor.js"></script><script src="/assets/project-context.js"></script><script src="/assets/projects.js" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Schema validator</title>
 <link rel="canonical" href="https://brandchecker.eu/tools/schema-audit/">
@@ -157,7 +157,7 @@
     </div>
 
     <div id="urlPane">
-      <div class="field"><label for="url">Page URL</label><input id="url" type="text" placeholder="https://yoursite.com/product-page" value="https://"></div>
+      <div class="field"><label for="url">Page URL</label><input id="url" data-project-fill="url" type="text" placeholder="https://yoursite.com/product-page" value="https://"></div>
       <button class="submit" id="go" type="button">Validate page</button>
       <p class="after">Reads the page directly, and after its JavaScript runs if the raw HTML has no markup. Nothing beyond this one URL is crawled, nothing on your site is changed.</p>
     </div>
