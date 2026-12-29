@@ -108,9 +108,9 @@
 
     <fieldset>
       <legend>Your brand</legend>
-      <div class="field"><label for="site">Website</label><input id="site" type="text" placeholder="yourcompany.com">
+      <div class="field"><label for="site">Website</label><input id="site" data-project-fill="host" type="text" placeholder="yourcompany.com">
         <p class="hint" style="margin-top:7px">Used to check you against the right result when your brand name isn't unique.</p></div>
-      <div class="field"><label for="brand">Brand name</label><input id="brand" type="text" placeholder="the name people search"></div>
+      <div class="field"><label for="brand">Brand name</label><input id="brand" data-project-fill="name" type="text" placeholder="the name people search"></div>
     </fieldset>
 
     <fieldset>
@@ -456,5 +456,6 @@ else if (REPORT_ID) loadSavedReport(REPORT_ID);
 else renderChips();
 </script>
 <script src="/assets/presets.js"></script>
+<script src="/assets/project-context.js"></script>
 </body>
 </html>

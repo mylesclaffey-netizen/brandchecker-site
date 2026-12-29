@@ -88,9 +88,9 @@
     <p class="lede">One form. ~18 of our tools — rankings, share of search, AI mentions, schema, sitemap, page speed, local search, and more — run automatically against your brand. We email you the full Brand Builder Report once it's ready, usually within a few minutes.</p>
 
     <div class="section">Your site</div>
-    <div class="field"><label for="homepage">Homepage</label><input id="homepage" type="text" placeholder="yoursite.com"></div>
+    <div class="field"><label for="homepage">Homepage</label><input id="homepage" data-project-fill="host" type="text" placeholder="yoursite.com"></div>
     <div class="field"><label for="productPage">Product or key page (optional)</label><input id="productPage" type="text" placeholder="yoursite.com/product"></div>
-    <div class="field"><label for="brandName">Brand / business name</label><input id="brandName" type="text" placeholder="e.g. Acme Inc"></div>
+    <div class="field"><label for="brandName">Brand / business name</label><input id="brandName" data-project-fill="name" type="text" placeholder="e.g. Acme Inc"></div>
 
     <div class="section">Where you compete</div>
     <div class="row2">
@@ -214,5 +214,6 @@ if (!CODE){
 }
 </script>
 <script src="/assets/presets.js"></script>
+<script src="/assets/project-context.js"></script>
 </body>
 </html>

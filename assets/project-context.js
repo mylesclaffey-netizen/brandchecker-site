@@ -10,15 +10,19 @@
     get: function () { return current; },
     on: function (fn) { subs.push(fn); if (current) { try { fn(current); } catch (e) { /* a tool's own bug must not stop the others */ } } }
   };
-  // Inputs marked data-project-fill="url" or "host" take the project's website. Anything the person typed is left alone.
+  // Inputs marked data-project-fill="url" or "host" take the project's website, "name" the company name.
+  // Anything the person typed is left alone.
   function fill(p) {
-    var site = String(p.website || '').trim().replace(/^https?:\/\//i, '');
-    if (!site) return;
+    var site = String(p.website || '').trim().replace(/^https?:\/\//i, '').replace(/\/$/, '');
+    var name = String(p.business || '').trim();
     Array.prototype.forEach.call(document.querySelectorAll('[data-project-fill]'), function (el) {
+      var kind = el.getAttribute('data-project-fill');
+      var value = kind === 'name' ? name : !site ? '' : kind === 'host' ? site.replace(/\/.*$/, '') : 'https://' + site;
       var now = el.value.trim();
-      if (now && now !== 'https://' && now !== el.getAttribute('data-filled')) return;
-      el.value = el.getAttribute('data-project-fill') === 'host' ? site.replace(/\/.*$/, '') : 'https://' + site.replace(/\/$/, '');
-      el.setAttribute('data-filled', el.value);
+      if (!value || (now && now !== 'https://' && now !== el.getAttribute('data-filled'))) return;
+      el.value = value;
+      el.setAttribute('data-filled', value);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
     });
   }
   document.addEventListener('DOMContentLoaded', function () { window.bcProject.on(fill); });

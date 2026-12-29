@@ -96,9 +96,9 @@
     <fieldset>
       <legend>Organization</legend>
       <label for="orgName">Name</label>
-      <div class="field"><input id="orgName" type="text" placeholder="Café Savoy"></div>
+      <div class="field"><input id="orgName" data-project-fill="name" type="text" placeholder="Café Savoy"></div>
       <label for="orgUrl">Website URL</label>
-      <div class="field"><input id="orgUrl" type="text" placeholder="https://" value="https://"></div>
+      <div class="field"><input id="orgUrl" data-project-fill="url" type="text" placeholder="https://" value="https://"></div>
       <label for="orgLogo">Logo URL</label>
       <div class="field"><input id="orgLogo" type="text" placeholder="https://" value="https://"></div>
       <label for="orgDesc">Description</label>
@@ -453,5 +453,6 @@ addSameAsRow();
 addLocationBlock();
 </script>
 <script src="/assets/presets.js"></script>
+<script src="/assets/project-context.js"></script>
 </body>
 </html>
