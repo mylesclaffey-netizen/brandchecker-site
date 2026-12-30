@@ -108,7 +108,7 @@
   <div id="pick">
     <p class="step">Step 1 of 2 · your app</p>
     <div class="row">
-      <div class="field"><label for="app">App Store link or app name</label><input id="app" type="text" placeholder="apps.apple.com/… or “Duolingo”" autocapitalize="off" spellcheck="false"></div>
+      <div class="field"><label for="app">App Store link or app name</label><input id="app" data-project-fill="name" type="text" placeholder="apps.apple.com/… or “Duolingo”" autocapitalize="off" spellcheck="false"></div>
       <div class="field"><label for="country">Country</label><select id="country"></select></div>
       <button class="submit" id="find" type="button">Find my app</button>
     </div>
@@ -275,5 +275,6 @@ if (QS.get('id')) {
 } else if (QS.get('app')) { $('app').value = QS.get('app'); find(QS.get('app')); }
 </script>
 <script src="/assets/presets.js"></script>
+<script src="/assets/project-context.js"></script>
 </body>
 </html>

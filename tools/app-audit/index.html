@@ -99,7 +99,7 @@
   <p class="lede">Score your App Store listing the way an ASO consultant would on a first look: the words Apple searches, the screenshots people decide on, ratings, updates and reach. Every gap comes with the fix.</p>
 
   <div class="row">
-    <div class="field"><label for="app">App Store link or app name</label><input id="app" type="text" placeholder="apps.apple.com/… or “Duolingo”" autocapitalize="off" spellcheck="false"></div>
+    <div class="field"><label for="app">App Store link or app name</label><input id="app" data-project-fill="name" type="text" placeholder="apps.apple.com/… or “Duolingo”" autocapitalize="off" spellcheck="false"></div>
     <div class="field"><label for="country">Country</label><select id="country"></select></div>
     <button class="submit" id="go" type="button">Audit my listing</button>
   </div>
@@ -213,5 +213,6 @@ if (QS.get('c') && /^[a-z]{2}$/.test(QS.get('c'))) { if (![].some.call($('countr
 if (QS.get('app')) { $('app').value = QS.get('app'); run(QS.get('app')); }
 </script>
 <script src="/assets/presets.js"></script>
+<script src="/assets/project-context.js"></script>
 </body>
 </html>
