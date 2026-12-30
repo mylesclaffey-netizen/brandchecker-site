@@ -57,16 +57,6 @@ t = src.index('Local search</div>')
 at = max(src.rfind('<details class="category', 0, t), src.rfind('<div class="category"', 0, t))
 at = src.rindex('\n', 0, at) + 1
 src = src[:at] + group + src[at:]
-# the category counts on the groups that lost it
-import re
-def bump(title):
-    global src
-    i = src.index(title + '</div>')
-    m = re.compile(r'<span class="catcount">(\d+) tools?</span>').search(src, i)
-    n = int(m.group(1)) - 1
-    src = src[:m.start()] + '<span class="catcount">%d tool%s</span>' % (n, '' if n == 1 else 's') + src[m.end():]
-bump('Free To Use Tools'); bump('Technical &amp; Migration')
-
 os.makedirs('make', exist_ok=True)
 open('make/index.html', 'w', encoding='utf-8').write(src)
 print('wrote make/index.html')
