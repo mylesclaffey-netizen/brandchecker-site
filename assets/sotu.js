@@ -5,13 +5,15 @@
   var CODE = Q.get('k') || (function () { try { return localStorage.getItem('mc2seo_code') || ''; } catch (e) { return ''; } })() || window.MC_VISITOR || '';
   var PRESET = Q.get('preset') || '';
 
-  // English-language markets only (the tool's focus). key = the Worker's market name.
+  // The English-language markets, plus Czechia in Czech (prompts are translated) and in English. name = the Worker's market name.
   var MARKETS = [
     { name: 'United States', short: 'US', flag: '🇺🇸' },
     { name: 'United Kingdom', short: 'UK', flag: '🇬🇧' },
     { name: 'Canada', short: 'CA', flag: '🇨🇦' },
     { name: 'Ireland', short: 'IE', flag: '🇮🇪' },
-    { name: 'Australia', short: 'AU', flag: '🇦🇺' }
+    { name: 'Australia', short: 'AU', flag: '🇦🇺' },
+    { name: 'Czechia', short: 'CZ', flag: '🇨🇿' },
+    { name: 'Czechia (English)', short: 'CZ-EN', flag: '🇨🇿' }
   ];
   function market(name) {
     return MARKETS.filter(function (m) { return m.name === name; })[0] || { name: name, short: name.slice(0, 2).toUpperCase(), flag: '🌐' };
